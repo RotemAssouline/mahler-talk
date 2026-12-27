@@ -41,6 +41,13 @@
   .reveal .side .defs { font-size: 0.66em; }
   .reveal .side .defs mjx-container[display="true"] { margin: 0.95em 0 !important; }
 
+  /* the formulas to the right of the heading, and the figure below at full height */
+  .reveal .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .reveal .top.wide { justify-content: center; }
+  .reveal .top h2 { margin: 0; white-space: nowrap; }
+  .reveal .top .defs { font-size: 0.62em; }
+  .reveal .top .defs mjx-container[display="true"] { margin: 0 !important; }
+
   /* the figure is laid out in a frame of --w x --h pixels, and enlarged by the factor --s */
   .frame { width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); margin: 0 auto; overflow: hidden; }
   .reveal .frame iframe { width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); max-width: none; max-height: none; margin: 0;
@@ -57,34 +64,34 @@
   <p>Rotem Assouline (MIT)</p>
   <br>
   <!-- change per venue -->
-  <p class="ph">seminar, institution, date</p>
+  <p>GAFA seminar</p>
+  <p>Tel Aviv University</p>
+  <p>January 2027</p>
 </section>
 
 <!-- the-cube.html, Figure 1 -->
 <section>
-  <h2>The map \(\Psi\) for \(m=1\)</h2>
+  <h2>The map \(\Psi\)</h2>
   <div class="defs">
     \[ \Psi:\mathbb{C}\setminus\mathbb{R}\to(-1,1)\times(\mathbb{R}\setminus\{0\}),\qquad
        \Psi(\rho e^{i\theta}):=\Big(1-\frac2\pi|\theta|,\ \operatorname{sgn}(\theta)\,\rho^2\Big),\qquad \rho\gt0,\ 0\lt|\theta|\lt\pi \]
-    \[ \Psi(w):=(q,p)\ \text{ if }\ \Psi(w_j)=(q_j,p_j)\ \ \forall j\le m,\qquad
-       Q:=[-1,1]^m,\qquad Q^{\circ}=\Big\{p\in(\mathbb{R}^m)^*:\sum_{j=1}^m|p_j|\le1\Big\} \]
   </div>
   <div class="frame" style="--w:600; --h:298; --s:1.6"><iframe data-src="figures/fig-cube.html" title="The map Psi"></iframe></div>
 </section>
 
 <!-- polytopes.html, Figure 2 -->
 <section>
-  <h2>The map \(\Phi\) for \(d=2\)</h2>
-  <div class="side">
+  <div class="top">
+    <h2>The map \(\Phi\)</h2>
     <div class="defs">
-      \[ \begin{gathered} K=\{x\in\mathbb{R}^d:|\langle b_j,x\rangle|\le1\ \ \forall j\le m\}\\[4pt] K^{\circ}=\operatorname{conv}\{\pm b_1,\dots,\pm b_m\}\end{gathered} \]
-      \[ B(x):=\big(\langle b_j,x\rangle\big)_{j=1}^m,\quad B^*(p)=\sum_{j=1}^mp_jb_j \]
-      \[ \begin{gathered}\Phi:\Psi^{-1}\big(B(K)\times Q^{\circ}\big)\to K\times K^{\circ}\\[4pt] \Phi:=(B^{-1}\times B^*)\circ\Psi\end{gathered} \]
-      \[ \begin{gathered}J\subseteq\{1,\dots,m\},\quad \operatorname{span}\{b_j\}_{j\in J}=(\mathbb{R}^d)^*\\[4pt] B_J(x):=\big(\langle b_j,x\rangle\big)_{j\in J}\end{gathered} \]
-      \[ \begin{gathered}W_J:=\Psi^{-1}\big(B_J(K)\times(\mathbb{R}^J)^*\big)\subset\mathbb{C}^J\\[4pt] \Phi:=(B_J^{-1}\times B_J^*)\circ\Psi\quad\text{on }W_J\end{gathered} \]
+      \[ \begin{gathered}
+         K=\{x\in\mathbb{R}^d:|\langle b_j,x\rangle|\le1\ \ \forall j\le m\},\quad K^{\circ}=\operatorname{conv}\{\pm b_1,\dots,\pm b_m\},\quad
+         B(x):=\big(\langle b_j,x\rangle\big)_{j=1}^m,\quad B^*(p)=\textstyle\sum_{j=1}^mp_jb_j\\[5pt]
+         \Phi:\Psi^{-1}\big(B(K)\times Q^{\circ}\big)\to K\times K^{\circ},\quad \Phi:=(B^{-1}\times B^*)\circ\Psi,\quad
+         B_J(x):=\big(\langle b_j,x\rangle\big)_{j\in J},\quad J\subseteq\{1,\dots,m\} \end{gathered} \]
     </div>
-    <div class="frame" style="--w:936; --h:590; --s:0.88"><iframe data-src="figures/fig-Phi-W.html" title="The map Phi"></iframe></div>
   </div>
+  <div class="frame" style="--w:936; --h:598; --s:1.17"><iframe data-src="figures/fig-Phi-W.html" title="The map Phi"></iframe></div>
 </section>
 
 <!-- fibers.html, Figure 3 -->
@@ -99,18 +106,21 @@
 
 <!-- fibers.html, Figure 4 -->
 <section>
-  <h2>The choice of a point in each fiber of \(\Phi\)</h2>
-  <div class="side">
+  <div class="top">
+    <h2>The choice of a point in each fiber of \(\Phi\)</h2>
     <div class="defs">
-      \[ A_\xi:=\{p\in(\mathbb{R}^m)^*:B^*(p)=\xi\} \]
-      \[ P_x:=\big\{y\in\mathbb{R}^d:|\langle b_j,y\rangle|\le\lambda(\langle b_j,x\rangle)\ \ \forall j\big\} \]
-      \[ \min_{p\in A_\xi}\sum_{j=1}^m\lambda(\langle b_j,x\rangle)\,|p_j|=\max_{y\in P_x}\langle\xi,y\rangle \]
-      \[ \mathcal{J}:=\big\{J\subseteq\{1,\dots,m\}:\{b_j\}_{j\in J}\text{ is a basis of }(\mathbb{R}^d)^*\big\} \]
-      \[ W:=\bigcup_JW_J,\quad (x,\xi):=\Phi(w),\quad p_j:=\operatorname{sgn}(\mathrm{Im}\,w_j)|w_j|^2 \]
-      \[ S:=\left\{w\in W\ :\ \begin{array}{l}x\in\operatorname{int}K,\ \ |w|\le1,\ \ \{j:w_j\ne0\}\in\mathcal{J},\\[3pt] p\text{ minimizes }\sum_j\lambda(\langle b_j,x\rangle)\,|p_j|\text{ over }A_\xi\end{array}\right\} \]
+      \[ (x,\xi):=\Phi(w),\qquad p_j:=\operatorname{sgn}(\mathrm{Im}\,w_j)|w_j|^2 \]
     </div>
-    <div class="frame" style="--w:600; --h:572; --s:1.09"><iframe data-src="figures/fig-Phi.html" title="The choice of a point in each fiber of Phi"></iframe></div>
   </div>
+  <div class="top wide">
+    <div class="defs">
+      \[ \begin{gathered}
+         \textstyle P_x:=\big\{y\in\mathbb{R}^d:|\langle b_j,y\rangle|\le\lambda(\langle b_j,x\rangle)\ \ \forall j\big\},\qquad
+         \min_{B^*(p)=\xi}\sum_{j=1}^m\lambda(\langle b_j,x\rangle)\,|p_j|=\max_{y\in P_x}\langle\xi,y\rangle\\[3pt]
+         \textstyle S:=\big\{w\in\mathbb{C}^m:\ x\in\operatorname{int}K,\ \ |w|\le1,\ \ \{b_j\}_{w_j\ne0}\text{ is a basis of }(\mathbb{R}^d)^*,\ \ p\text{ minimizes }\sum_j\lambda(\langle b_j,x\rangle)\,|p_j|\text{ subject to }B^*(p)=\xi\big\} \end{gathered} \]
+    </div>
+  </div>
+  <div class="frame" style="--w:1060; --h:566; --s:1.17"><iframe data-src="figures/fig-Phi.html" title="The choice of a point in each fiber of Phi"></iframe></div>
 </section>
 
 <!-- fibers.html, Figure 5 -->

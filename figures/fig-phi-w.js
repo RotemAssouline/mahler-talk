@@ -101,7 +101,7 @@ function clampXI(p){ if (J.length===m) return clampIn(p,Kv,0.97);
   const t=solve2(B[J[0]],B[J[1]],p), g=Math.abs(t[0])+Math.abs(t[1]); return g>0.97?[p[0]*0.97/g,p[1]*0.97/g]:p; }
 function setJ(){ if (m===3) J=[...Jname].map(Number); XI=clampXI(XI);
   const part=J.length<m, s=part?'<sub><i>J</i></sub>':'', h=(c,t)=>{ c.querySelector('.fw-h').innerHTML=t; };
-  h(cW, part?'<i>w</i> ∈ <i>W</i><sub><i>J</i></sub>, |<i>w</i>| ≤ 1':'<i>w</i> ∈ Ψ<sup>−1</sup>(<i>B</i>(<i>K</i>) × <i>Q</i>°)');
+  h(cW, part?'<i>w</i> ∈ Ψ<sup>−1</sup>(<i>B<sub>J</sub></i>(<i>K</i>) × (ℝ<sup><i>J</i></sup>)*), |<i>w</i>| ≤ 1':'<i>w</i> ∈ Ψ<sup>−1</sup>(<i>B</i>(<i>K</i>) × <i>Q</i>°)');
   h(cP, part?'Ψ(<i>w</i>) = (<i>B<sub>J</sub></i>(<i>x</i>), <i>p</i>) ∈ <i>B<sub>J</sub></i>(<i>K</i>) × (ℝ<sup><i>J</i></sup>)*':'Ψ(<i>w</i>) = (<i>B</i>(<i>x</i>), <i>p</i>) ∈ <i>B</i>(<i>K</i>) × <i>Q</i>°');
   h(cK, 'Φ(<i>w</i>) = (<i>x</i>, <i>B</i>'+s+'*(<i>p</i>)) ∈ <i>K</i> × <i>K</i>°');
   sP.setAttribute('aria-description', J.length===2?'Left: the square with the set B_J(K) and the point B_J(x). Right: the square of the points p with |p_i| + |p_j| at most 1, and the point p.':PDESC);

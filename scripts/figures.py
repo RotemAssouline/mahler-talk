@@ -28,6 +28,19 @@ FIGURES = {
     'fig-past': ('equality-case', None, None),
 }
 
+# changes to the scripts of the note for the slides: (script, text in the note, text on the slides)
+EDITS = [
+    # W_J is not defined on the slides
+    ('fig-phi-w.js', '<i>W</i><sub><i>J</i></sub>, |<i>w</i>| ≤ 1',
+     'Ψ<sup>−1</sup>(<i>B<sub>J</sub></i>(<i>K</i>) × (ℝ<sup><i>J</i></sup>)*), |<i>w</i>| ≤ 1'),
+    # wide enough for the buttons to fit in one row
+    ('fig-phi.js', '#fig-Phi .fc-box { max-width:600px;', '#fig-Phi .fc-box { max-width:1060px;'),
+    ('fig-phi.js', '#fig-Phi .fc-fib input { width:8rem; }', '#fig-Phi .fc-fib input { width:6rem; }'),
+    # the panel of the coordinates of w is not shown
+    ('fig-phi.js', '#fig-Phi svg[data-id="M"] { grid-column:1 / -1; }',
+     '#fig-Phi svg[data-id="M"] { display:none; }'),
+]
+
 PAGE = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,6 +106,12 @@ shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 for f in ['note.css', 'note.js'] + sorted({s for _, s, _ in FIGURES.values() if s}):
     shutil.copy(os.path.join(NOTE, 'assets', f), OUT)
+for f, old, new in EDITS:
+    with open(os.path.join(OUT, f), encoding='utf-8', newline='') as h:
+        text = h.read()
+    assert text.count(old) == 1, f'{f}: the text to replace has changed in the note'
+    with open(os.path.join(OUT, f), 'w', encoding='utf-8', newline='') as h:
+        h.write(text.replace(old, new))
 for id, (page, script, code) in FIGURES.items():
     html = read(page + '.html')
     body = element(html, id).replace(' data-touch-gate', '')
