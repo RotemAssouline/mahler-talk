@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-past</title>
+<!-- made by scripts/figures.py from equality-case.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure med-fig interactive" id="fig-past">
+<div class="med-two">
+<svg class="cone3" viewBox="0 0 560 400" role="img" aria-label="The cone of the l-infinity norm over the plane, the points x_1-hat and x_2-hat in it, and the point w-hat, the apex of a translate of the cone containing both, on the segment P at height r. The plane of the points (z, &lt;ξ,z&gt;) passes below w-hat. Drag x_1 or x_2 to move it, drag elsewhere to rotate."></svg>
+<svg class="kx" viewBox="0 0 190 200" role="img" aria-label="The square K polar with the point ξ. Drag ξ to move it."></svg>
+</div>
+<div class="med-ctl"><button type="button" data-act="reset">reset</button><span>drag <i>x</i><sub>1</sub>, <i>x</i><sub>2</sub> or <i>ξ</i> to move it, drag elsewhere to rotate</span></div>
+</div>
+<script>
+(function(){
+  // l_inf norm on R^2, cone {(z,t): |z|_inf <= t}. Plain SVG, redrawn at most once per frame while dragging.
+  const box=document.getElementById('fig-past'), main=box.querySelector('.cone3'), kx=box.querySelector('.kx'), NS='http://www.w3.org/2000/svg';
+  const T=2.4, B=2.7, S=62, CX=280, CY=215;
+  const U0=[2.2,0.4], V0=[1.6,1.8], R0=[1.5,0.6,0.8], X0=[0.35,0.25], AZ0=230, EL0=26;   // R0 = the radii r, r_1, r_2; in the code v = x_1, u = x_2, x = xi
+  let svg=main, x=X0, u=U0.slice(), v=V0.slice(), rho=R0, az=AZ0, el=EL0, queued=false;
+  const nrm=(p)=>Math.max(Math.abs(p[0]),Math.abs(p[1]));
+  function proj(z1,z2,t){
+    const a=az*Math.PI/180, e=el*Math.PI/180;
+    const D=z1*Math.sin(a)+z2*Math.cos(a);
+    return [CX+S*(z1*Math.cos(a)-z2*Math.sin(a)), CY-S*(t-1.1)*Math.cos(e)+S*D*Math.sin(e)];
+  }
+  const pts=(arr)=>arr.map(p=>proj(p[0],p[1],p[2]).map(c=>c.toFixed(1)).join(',')).join(' ');
+  function add(tag,attrs,text){ const n=document.createElementNS(NS,tag); for(const k in attrs) n.setAttribute(k,attrs[k]); if(text!=null) n.textContent=text; svg.appendChild(n); return n; }
+  function line(p,q,cls){ const a=proj(...p), b=proj(...q); add('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],'class':cls}); }
+  function dot(p,cls){ const a=proj(...p); add('circle',{cx:a[0],cy:a[1],r:4,'class':cls}); }
+  function lbl(p,s,dx,dy,cls){ const a=proj(...p); return add('text',{x:a[0]+dx,y:a[1]+dy,'class':cls||'lbl'},s); }
+  function draw(){
+    queued=false; main.textContent=''; kx.textContent=''; svg=main;
+    const [r,rv,ru]=rho, hx=(z)=>z[0]*x[0]+z[1]*x[1];
+    // P = the box [lo,hi], an intersection of two touching squares; m is a point of P in the square of radius r
+    const lo=[0,1].map(i=>Math.max(u[i]-ru,v[i]-rv)), hi=[0,1].map(i=>Math.min(u[i]+ru,v[i]+rv)), m=[0,1].map(i=>(Math.max(lo[i],-r)+Math.min(hi[i],r))/2);
+    // w is the end of P farther from m, moved towards m just enough for (w,r) not to be below the plane
+    const ds=(p)=>Math.hypot(p[0]-m[0],p[1]-m[1]), end=ds(lo)>ds(hi), far=end?lo:hi, near=end?hi:lo, g=hx(far)-r, k=g>0?g/(g-Math.min(0,hx(m)-r)):0, w=far.map((y,i)=>y+(m[i]-y)*k);
+    add('polygon',{points:pts([[B,B,0],[B,-B,0],[-B,-B,0],[-B,B,0]]),'class':'plane'});
+    // the plane {(z,<xi,z>)} over the square, between the heights -0.5 and T
+    let Q=[[T,T],[T,-T],[-T,-T],[-T,T]].map(z=>[z[0],z[1],hx(z)]);
+    for(const [sg,c] of [[1,T],[-1,0.5]]) Q=Q.flatMap((p,i)=>{ const q=Q[(i+1)%Q.length], a=c-sg*p[2], b=c-sg*q[2], o=a>=0?[p]:[];
+      if(a*b<0) o.push(p.map((y,k)=>y+(q[k]-y)*a/(a-b))); return o; });
+    add('polygon',{points:pts(Q),'class':'xplane'});
+    const C=[[T,T],[T,-T],[-T,-T],[-T,T]];
+    for(const c of C) line([0,0,0],[c[0],c[1],T],'cone');
+    add('polygon',{points:pts(C.map(c=>[c[0],c[1],T])),'class':'conetop'});
+    const uh=[u[0],u[1],r+ru], vh=[v[0],v[1],r+rv], wh=[w[0],w[1],r];
+    add('polygon',{points:pts([[r,r,r],[r,-r,r],[-r,-r,r],[-r,r,r]]),'class':'conetop'});
+    line([lo[0],lo[1],r],[hi[0],hi[1],r],'pset');
+    for(const p of [uh,vh,wh]) line(p,[p[0],p[1],0],'drop');
+    add('polyline',{points:pts([uh,wh,vh]),'class':'geo'});
+    for(const p of [[w[0],w[1],0],[0,0,0]]) dot(p,'pt small');
+    for(const p of [u,v]){ const a=proj(p[0],p[1],0); add('circle',{cx:a[0],cy:a[1],r:6,'class':'pt'}); }
+    for(const p of [uh,vh,wh]) dot(p,'pt');
+    lbl(uh,'x₂',8,2); lbl(uh,'ˆ',9,-2,'lbl hat'); lbl(vh,'x₁',8,2); lbl(vh,'ˆ',9,-2,'lbl hat');
+    lbl(wh,'w',10,6); lbl(wh,'ˆ',13,2,'lbl hat');
+    lbl([u[0],u[1],0],'x₂',8,4); lbl([v[0],v[1],0],'x₁',8,4); lbl([w[0],w[1],0],'w',7,15);
+    lbl([0,0,0],'0',-15,5,'lbl up'); lbl([near[0],near[1],r],'P',-6,-8,'lbl wl');
+    lbl([r,-r,r],'t = r',8,4,'lbl small muted');
+    lbl([C[1][0],C[1][1],T],'t = ‖z‖',8,4,'lbl small muted');
+    const top=Q.reduce((p,q)=>proj(...q)[1]>proj(...p)[1]?q:p), low=proj(...top);
+    add('text',{x:low[0],y:low[1]+16,'text-anchor':'middle','class':'lbl small up xl'},'{(z,⟨ξ,z⟩)}');
+    // the picture of K polar
+    svg=kx;
+    const k2=(z)=>[95+80*z[0],95-80*z[1]], P=k2(x);
+    add('polygon',{points:[[1,0],[0,1],[-1,0],[0,-1]].map(z=>k2(z).join()).join(' '),'class':'conetop'});
+    add('circle',{cx:95,cy:95,r:4,'class':'pt small'}); add('text',{x:80,y:100,'class':'lbl up'},'0'); add('text',{x:140,y:160,'class':'lbl'},'K°');
+    add('circle',{cx:P[0],cy:P[1],r:6,'class':'pt xp'}); add('text',{x:P[0]+9,y:P[1]+5,'class':'lbl'},'ξ');
+    svg=main;
+  }
+  const redraw=()=>{ if(!queued){ queued=true; requestAnimationFrame(draw); } };
+  let drag=null;
+  // the radii for given x_1, x_2: as close as possible to r=R0[0] and r_1/(r_1+r_2)=R0[1]/(R0[1]+R0[2]), subject to
+  // |x_1-x_2| = r_1+r_2, |x_i| <= r+r_i <= H and r_i >= D/10. For |x_i| <= M < H these conditions can always be satisfied
+  const M=2.2, H=T-0.05;
+  function radii(){
+    const a=nrm(v), b=nrm(u), D=nrm([v[0]-u[0],v[1]-u[1]]);
+    const r=Math.max((a+b-D)/2,a-0.9*D,b-0.9*D,Math.min(R0[0],H-D/2));
+    const r1=Math.max(0.1*D,a-r,D-H+r,Math.min(0.9*D,D-b+r,H-r,D*R0[1]/(R0[1]+R0[2])));
+    rho=[r,r1,D-r1];
+  }
+  const at=(e)=>{ const b=main.getBoundingClientRect(), k=560/b.width; return [(e.clientX-b.left)*k,(e.clientY-b.top)*k]; };
+  // the offset from the pointer to the points x_1, x_2 in the plane t=0, for the nearer one, if it is close enough
+  function pick(e){
+    const m=at(e), c=[v,u].map(p=>{ const q=proj(p[0],p[1],0); return {p,off:[q[0]-m[0],q[1]-m[1]]}; }), d=(o)=>Math.hypot(...o.off);
+    const o=d(c[0])<=d(c[1])?c[0]:c[1];
+    return d(o)<(e.pointerType==='touch'?26:14)?o:null;
+  }
+  function movePoint(e){ // invert proj on the plane t=0
+    const m=at(e), a=az*Math.PI/180, h=(m[0]+grab.off[0]-CX)/S, D=(m[1]+grab.off[1]-CY-S*1.1*Math.cos(el*Math.PI/180))/(S*Math.sin(el*Math.PI/180));
+    const y=[h*Math.cos(a)+D*Math.sin(a),D*Math.cos(a)-h*Math.sin(a)].map(c=>Math.max(-M,Math.min(M,c))), o=grab.p===u?v:u;
+    if(nrm([y[0]-o[0],y[1]-o[1]])<0.3) return;
+    grab.p[0]=y[0]; grab.p[1]=y[1]; radii(); redraw();
+  }
+  let grab=null;
+  main.addEventListener('pointerdown',(e)=>{ grab=pick(e); if(!grab) drag=[e.clientX,e.clientY,az,el]; main.setPointerCapture(e.pointerId); });
+  main.addEventListener('pointermove',(e)=>{ if(grab) return movePoint(e); if(!drag){ main.style.cursor=pick(e)?'move':''; return; }
+    az=drag[2]-(e.clientX-drag[0])*0.5; el=Math.max(5,Math.min(85,drag[3]+(e.clientY-drag[1])*0.4)); redraw(); });
+  let moving=false;
+  const setX=(e)=>{ const b=kx.getBoundingClientRect(), k=190/b.width, y=[((e.clientX-b.left)*k-95)/80,(95-(e.clientY-b.top)*k)/80], n=Math.max(1,Math.abs(y[0])+Math.abs(y[1]));
+    x=[y[0]/n,y[1]/n]; redraw(); };
+  kx.addEventListener('pointerdown',(e)=>{ moving=true; kx.setPointerCapture(e.pointerId); setX(e); });
+  kx.addEventListener('pointermove',(e)=>{ if(moving) setX(e); });
+  for(const g of [main,kx]) for(const n of ['pointerup','pointercancel']) g.addEventListener(n,()=>{ drag=null; grab=null; moving=false; });
+  box.querySelector('[data-act="reset"]').addEventListener('click',()=>{ x=X0; u=U0.slice(); v=V0.slice(); rho=R0; az=AZ0; el=EL0; redraw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

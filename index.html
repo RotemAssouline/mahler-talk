@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI’s proof of the symmetric Mahler conjecture</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/white.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+
+<!-- House style of the n-body-splitting deck. The formulas come from the note (Dropbox/Mathematics/Mahler OAI);
+     each slide carries a comment naming the page and the figure. The figures are in figures/, made by scripts/figures.py. -->
+<style>
+  :root { --accent: #1a4f8b; --muted: #6b6b6b; --ph-border: #d98b00; --ph-bg: #fff6e5; }
+  .reveal { font-family: 'Alegreya Sans', sans-serif; font-size: 34px; color: #222; }
+  .reveal h1, .reveal h2 { font-family: 'Alegreya Sans', sans-serif; text-transform: none; font-weight: 500; color: var(--accent); }
+  .reveal h2 { font-size: 1.25em; margin-bottom: 0.35em; }
+  .reveal section { text-align: left; }
+  .reveal section.center-text { text-align: center; }
+  .reveal p { margin: 0.33em 0; line-height: 1.3; }
+  .reveal i { font-style: italic; }
+  .reveal .small { font-size: 0.75em; }
+
+  /* title slide */
+  .title-slide h1 { font-size: 1.6em; line-height: 1.2; margin-bottom: 0.8em; }
+  .title-slide p { margin: 0.25em 0; }
+
+  /* placeholders: text Rotem still has to write */
+  .ph { border: 2px dashed var(--ph-border); background: var(--ph-bg); color: #7a4d00; display: inline-block;
+        padding: 0.4em 0.7em; margin: 0.45em 0; font-size: 0.7em; border-radius: 6px; }
+  .ph::before { content: "\270E  Placeholder: "; font-weight: 700; }
+
+  /* a slide with a figure: the formulas are above the figure, or to its left if the slide has the class "side" */
+  .reveal .defs { font-size: 0.74em; }
+  .reveal .defs mjx-container[display="true"] { margin: 0.55em 0 !important; }
+  .reveal .side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 26px; align-items: center; }
+  .reveal .side .defs { font-size: 0.66em; }
+  .reveal .side .defs mjx-container[display="true"] { margin: 0.95em 0 !important; }
+
+  /* the figure is laid out in a frame of --w x --h pixels, and enlarged by the factor --s */
+  .frame { width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); margin: 0 auto; overflow: hidden; }
+  .reveal .frame iframe { width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); max-width: none; max-height: none; margin: 0;
+                          border: 0; display: block; transform: scale(var(--s)); transform-origin: 0 0; }
+</style>
+</head>
+
+<body>
+<div class="reveal">
+<div class="slides">
+
+<section class="title-slide center-text">
+  <h1>OpenAI’s proof of the symmetric Mahler conjecture</h1>
+  <p>Rotem Assouline (MIT)</p>
+  <br>
+  <!-- change per venue -->
+  <p class="ph">seminar, institution, date</p>
+</section>
+
+<!-- the-cube.html, Figure 1 -->
+<section>
+  <h2>The map \(\Psi\) for \(m=1\)</h2>
+  <div class="defs">
+    \[ \Psi:\mathbb{C}\setminus\mathbb{R}\to(-1,1)\times(\mathbb{R}\setminus\{0\}),\qquad
+       \Psi(\rho e^{i\theta}):=\Big(1-\frac2\pi|\theta|,\ \operatorname{sgn}(\theta)\,\rho^2\Big),\qquad \rho\gt0,\ 0\lt|\theta|\lt\pi \]
+    \[ \Psi(w):=(q,p)\ \text{ if }\ \Psi(w_j)=(q_j,p_j)\ \ \forall j\le m,\qquad
+       Q:=[-1,1]^m,\qquad Q^{\circ}=\Big\{p\in(\mathbb{R}^m)^*:\sum_{j=1}^m|p_j|\le1\Big\} \]
+  </div>
+  <div class="frame" style="--w:600; --h:298; --s:1.6"><iframe data-src="figures/fig-cube.html" title="The map Psi"></iframe></div>
+</section>
+
+<!-- polytopes.html, Figure 2 -->
+<section>
+  <h2>The map \(\Phi\) for \(d=2\)</h2>
+  <div class="side">
+    <div class="defs">
+      \[ \begin{gathered} K=\{x\in\mathbb{R}^d:|\langle b_j,x\rangle|\le1\ \ \forall j\le m\}\\[4pt] K^{\circ}=\operatorname{conv}\{\pm b_1,\dots,\pm b_m\}\end{gathered} \]
+      \[ B(x):=\big(\langle b_j,x\rangle\big)_{j=1}^m,\quad B^*(p)=\sum_{j=1}^mp_jb_j \]
+      \[ \begin{gathered}\Phi:\Psi^{-1}\big(B(K)\times Q^{\circ}\big)\to K\times K^{\circ}\\[4pt] \Phi:=(B^{-1}\times B^*)\circ\Psi\end{gathered} \]
+      \[ \begin{gathered}J\subseteq\{1,\dots,m\},\quad \operatorname{span}\{b_j\}_{j\in J}=(\mathbb{R}^d)^*\\[4pt] B_J(x):=\big(\langle b_j,x\rangle\big)_{j\in J}\end{gathered} \]
+      \[ \begin{gathered}W_J:=\Psi^{-1}\big(B_J(K)\times(\mathbb{R}^J)^*\big)\subset\mathbb{C}^J\\[4pt] \Phi:=(B_J^{-1}\times B_J^*)\circ\Psi\quad\text{on }W_J\end{gathered} \]
+    </div>
+    <div class="frame" style="--w:936; --h:590; --s:0.88"><iframe data-src="figures/fig-Phi-W.html" title="The map Phi"></iframe></div>
+  </div>
+</section>
+
+<!-- fibers.html, Figure 3 -->
+<section>
+  <h2>The domain \(D\)</h2>
+  <div class="defs">
+    \[ F:\mathbb{D}\to\mathbb{C}\ \text{ holomorphic},\qquad F(0)=0,\qquad \mathrm{Re}\,F(e^{i\theta})=1-\frac2\pi|\theta|,\quad -\pi\le\theta\le\pi \]
+    \[ D:=F(\mathbb{D})=\{v\in\mathbb{C}:|\mathrm{Re}\,v|\lt1,\ |\mathrm{Im}\,v|\lt\lambda(\mathrm{Re}\,v)\},\qquad \lambda''(t)=-\sec\frac{\pi t}2,\quad \lambda(\pm1)=0 \]
+  </div>
+  <div class="frame" style="--w:680; --h:362; --s:1.38"><iframe data-src="figures/fig-domain.html" title="The domain D"></iframe></div>
+</section>
+
+<!-- fibers.html, Figure 4 -->
+<section>
+  <h2>The choice of a point in each fiber of \(\Phi\)</h2>
+  <div class="side">
+    <div class="defs">
+      \[ A_\xi:=\{p\in(\mathbb{R}^m)^*:B^*(p)=\xi\} \]
+      \[ P_x:=\big\{y\in\mathbb{R}^d:|\langle b_j,y\rangle|\le\lambda(\langle b_j,x\rangle)\ \ \forall j\big\} \]
+      \[ \min_{p\in A_\xi}\sum_{j=1}^m\lambda(\langle b_j,x\rangle)\,|p_j|=\max_{y\in P_x}\langle\xi,y\rangle \]
+      \[ \mathcal{J}:=\big\{J\subseteq\{1,\dots,m\}:\{b_j\}_{j\in J}\text{ is a basis of }(\mathbb{R}^d)^*\big\} \]
+      \[ W:=\bigcup_JW_J,\quad (x,\xi):=\Phi(w),\quad p_j:=\operatorname{sgn}(\mathrm{Im}\,w_j)|w_j|^2 \]
+      \[ S:=\left\{w\in W\ :\ \begin{array}{l}x\in\operatorname{int}K,\ \ |w|\le1,\ \ \{j:w_j\ne0\}\in\mathcal{J},\\[3pt] p\text{ minimizes }\sum_j\lambda(\langle b_j,x\rangle)\,|p_j|\text{ over }A_\xi\end{array}\right\} \]
+    </div>
+    <div class="frame" style="--w:600; --h:572; --s:1.09"><iframe data-src="figures/fig-Phi.html" title="The choice of a point in each fiber of Phi"></iframe></div>
+  </div>
+</section>
+
+<!-- fibers.html, Figure 5 -->
+<section>
+  <h2>The sets \(\Delta_{J,\varepsilon}\) for \(d=3\)</h2>
+  <div class="side">
+    <div class="defs">
+      \[ J\in\mathcal{J},\qquad \varepsilon\in\{-1,1\}^J \]
+      \[ K_{J,\varepsilon}:=\left\{x\in\operatorname{int}K\ :\ \begin{array}{l}\exists\,y\in P_x\ \ \forall j\in J\\[3pt] \langle b_j,y\rangle=\varepsilon_j\lambda(\langle b_j,x\rangle)\end{array}\right\} \]
+      \[ \Delta_{J,\varepsilon}:=\operatorname{conv}\big(\{0\}\cup\{\varepsilon_jb_j\}_{j\in J}\big) \]
+      \[ \Phi(S)=\bigcup_{J\in\mathcal{J}}\ \bigcup_{\varepsilon\in\{-1,1\}^J}K_{J,\varepsilon}\times\Delta_{J,\varepsilon} \]
+      <p style="text-align:center">up to a null set</p>
+    </div>
+    <div class="frame" style="--w:840; --h:654; --s:0.94"><iframe data-src="figures/fig-simplices-3d.html" title="The sets Delta_{J,eps}"></iframe></div>
+  </div>
+</section>
+
+<!-- the-inequality.html, Figure 6 -->
+<section>
+  <h2>The maps \(\Psi_k\)</h2>
+  <div class="side">
+    <div class="defs">
+      \[ h_k(u):=\big(|u_j|^{k-1}u_j\big)_{j=1}^m,\qquad u\in\mathbb{C}^m \]
+      \[ \psi_k(u):=\frac{4k}\pi\int_0^{\mathrm{Im}\,F(u)}\Big(|F^{-1}|^{2k-2}\,|(F^{-1})'|^2\Big)\big(\mathrm{Re}\,F(u)+ih\big)\,dh \]
+      \[ \Psi_k:\mathbb{D}\to(-1,1)\times\mathbb{R}^*,\qquad \Psi_k:=(\mathrm{Re}\,F,\psi_k) \]
+      \[ \Psi_k:\mathbb{D}^m\to(-1,1)^m\times(\mathbb{R}^m)^*\ \text{ coordinatewise} \]
+    </div>
+    <div class="frame" style="--w:600; --h:634; --s:1.06"><iframe data-src="figures/fig-Psi-k.html" title="The maps Psi_k"></iframe></div>
+  </div>
+</section>
+
+<!-- the-inequality.html, Figure 7 -->
+<section>
+  <h2>The map \(\Phi_k\) for \(d=2\)</h2>
+  <div class="defs">
+    \[ g_k(u):=\big(u_j^k\big)_{j=1}^m,\qquad \Omega:=\{z\in\mathbb{C}^d:\langle b_j,z\rangle\in D\ \ \forall j\},\qquad f_k:=g_k\circ F^{-1}\circ B:\Omega\to\mathbb{C}^m \]
+    \[ \Omega_k:=\{z\in\Omega:|f_k(z)|\lt1\},\qquad M_k:=F^{-1}(B(\Omega_k))\subset\mathbb{D}^m,\qquad \Phi_k:=(B^{-1}\times B^*)\circ\Psi_k\ \text{ on }M_k \]
+  </div>
+  <div class="frame" style="--w:600; --h:370; --s:1.38"><iframe data-src="figures/fig-Phi-k.html" title="The map Phi_k"></iframe></div>
+</section>
+
+<!-- the-limit.html, Figure 8 -->
+<section>
+  <h2>The sets \(S_J\) for \(d=2\)</h2>
+  <div class="side">
+    <div class="defs">
+      \[ S_J:=S\cap\mathbb{C}^J,\qquad J\in\mathcal{J} \]
+      \[ \tau_J:S_J\to(\partial\mathbb{D})^J,\quad \tau_J(w):=\Big(\frac{w_j}{|w_j|}\Big)_{j\in J} \]
+      \[ S_J=\left\{(\rho_j\zeta_j)_{j\in J}\ :\ \begin{array}{l}\rho\in(0,\infty)^J,\ |\rho|\le1,\\[3pt] \zeta\in\tau_J(S_J)\end{array}\right\} \]
+      <p style="text-align:center">up to a null set</p>
+      \[ \begin{gathered}S_{J,k}:=\Big\{\big(t_j^{1/2}\zeta_j\big)_{j\in J}\ :\ t\in(0,1)^J,\ \zeta\in(\partial\mathbb{D})^J,\\[3pt] \big(t_j^{1/2k}\zeta_j\big)_{j\in J}\in F^{-1}(B_J(\Omega_k))\Big\}\end{gathered} \]
+    </div>
+    <div class="frame" style="--w:936; --h:600; --s:0.84"><iframe data-src="figures/fig-S.html" title="The sets S_J"></iframe></div>
+  </div>
+</section>
+
+<!-- equality-case.html, Figure 9 and Theorem 12 -->
+<section>
+  <h2>Hanner polytopes (Lima, Hansen–Lima)</h2>
+  <div class="defs">
+    \[ A\oplus_\infty A':=A\times A',\qquad A\oplus_1A':=\operatorname{conv}\big((A\times\{0\})\cup(\{0\}\times A')\big) \]
+    <p><i>Hanner polytopes</i>: the smallest class that contains the segments \([-a,a]\), \(a\gt0\), and is closed under \(\oplus_1\) and \(\oplus_\infty\).</p>
+    <p>If a symmetric convex body \(K\subset\mathbb{R}^d\) satisfies
+    \[ (x_i+r_iK)\cap(x_j+r_jK)\ne\emptyset\ \ \forall i,j\in\{1,2,3\}\quad\Longrightarrow\quad\bigcap_{i=1}^3(x_i+r_iK)\ne\emptyset\qquad\text{for all }x_i\in\mathbb{R}^d,\ r_i\ge0, \]
+    then \(K\) is a linear image of a Hanner polytope.</p>
+  </div>
+  <div class="frame" style="--w:680; --h:306; --s:1.22"><iframe data-src="figures/fig-balls.html" title="Three squares and three hexagons that intersect pairwise"></iframe></div>
+</section>
+
+<!-- equality-case.html, Figure 10 -->
+<section>
+  <h2>The body \(\widehat K^{\circ}\)</h2>
+  <div class="defs">
+    \[ \widehat K:=K\times[-1,1],\qquad \widehat K^{\circ}=K^{\circ}\oplus_1[-1,1],\qquad \hat\xi:=(\delta\xi,1-\delta),\quad \xi\in\operatorname{int}K^{\circ},\ \delta\in(0,1) \]
+    \[ \big\{\hat\eta=(\eta,\tau):\lambda(1-\delta)\,\langle\hat\eta,\hat z\rangle\le\lambda\big(\langle\hat\xi,\hat z\rangle\big)\ \ \forall\hat z\in\widehat K\big\}\ \xrightarrow[\ \delta\searrow0\ ]{}\ \big\{(\eta,\tau):\|\xi+\eta\|_{K^{\circ}}\le1-\tau,\ \|\xi-\eta\|_{K^{\circ}}\le1+\tau\big\} \]
+  </div>
+  <div class="frame" style="--w:800; --h:440; --s:1.14"><iframe data-src="figures/fig-khat.html" title="The body K-hat polar and the points eta-hat"></iframe></div>
+</section>
+
+<!-- equality-case.html, Figure 11 -->
+<section>
+  <h2>The equality case: \(\displaystyle\min_P\,\langle\xi,\cdot\rangle\le r\) for every \(\xi\in\partial K^{\circ}\)</h2>
+  <div class="defs">
+    \[ P:=(x_1+r_1K)\cap(x_2+r_2K),\qquad \|x_1\|\le r+r_1,\quad \|x_2\|\le r+r_2,\quad \|x_1-x_2\|=r_1+r_2 \]
+    \[ w\in P,\quad \langle\xi,w\rangle\le r,\qquad\quad \hat x_i:=(x_i,r+r_i),\qquad \hat w:=(w,r),\qquad \text{cone: }\{(z,t):\|z\|\le t\} \]
+  </div>
+  <div class="frame" style="--w:780; --h:450; --s:1.14"><iframe data-src="figures/fig-past.html" title="The cone of the norm, the points x_1-hat, x_2-hat and w-hat"></iframe></div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/plugin/math/math.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: false,
+    transition: 'none',
+    controlsLayout: 'bottom-right',
+    center: true,
+    width: 1280,
+    height: 800,
+    margin: 0.03,
+    mathjax3: { mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js' },
+    plugins: [ RevealNotes, RevealMath.MathJax3 ]
+  });
+  // keys pressed while a figure has the focus (sent by the pages in figures/)
+  window.addEventListener('message', (e) => {
+    const from = [...document.querySelectorAll('.frame iframe')].some(f => f.contentWindow === e.source);
+    if (from && e.data && Number.isInteger(e.data.slideKey)) Reveal.triggerKey(e.data.slideKey);
+  });
+</script>
+</body>
+</html>

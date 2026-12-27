@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-khat</title>
+<!-- made by scripts/figures.py from equality-case.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure med-fig interactive" id="fig-khat">
+<div class="med-two">
+<svg viewBox="0 0 380 370" role="img" aria-label="The double cone K-hat polar over a square K polar, with the point ξ-hat on the segment from (ξ,0) to the apex (0,1), in the section at height 1 minus delta. Drag to rotate."></svg>
+<svg viewBox="0 0 380 370" role="img" aria-label="The set of all q-hat satisfying the inequalities, and the double cone with apexes (-p,1) and (p,-1) to which it converges as delta tends to 0. Drag to rotate."></svg>
+</div>
+<div class="med-ctl"><label><i>δ</i> <input type="range" min="0.01" max="0.736" step="0.001" value="0.463" aria-label="delta"></label><span class="val"></span><button type="button">reset</button><span>drag <i>ξ</i> to move it, drag elsewhere to rotate</span></div>
+</div>
+<script>
+(function(){
+  // K polar = l_1 ball in the plane, K-hat polar = the octahedron |xi_1|+|xi_2|+|s| <= 1. In the code X = xi. The slider is q = 1/(1+log(4/(pi delta))):
+  // the distance of the rescaled fiber to its limit is of order q, so the right panel changes at a steady rate.
+  const box=document.getElementById('fig-khat'), [left,right]=box.querySelectorAll('svg'), sl=box.querySelector('input'), val=box.querySelector('.val'), NS='http://www.w3.org/2000/svg';
+  const S=150, CX=190, CY=185, X0=[-0.5,-0.3], AZ0=230, EL0=20, D0=sl.value, rad=Math.PI/180;
+  let X=X0, az=AZ0, el=EL0, queued=false, drag=null, svg=left;
+  // kappa(t) = lambda(1-t) = -(2/pi) int_0^t log tan(pi u/4) du, with log(tan z/z) = sum_k (4^k-2) zeta(2k) (z/pi)^(2k)/k
+  const zeta=(s)=>{ let r=0; for(let n=1;n<60;n++) r+=Math.pow(n,-s); return r+Math.pow(59.5,1-s)/(s-1); };
+  const CO=Array.from({length:20},(_,i)=>{ const k=i+1; return (Math.pow(4,k)-2)*zeta(2*k)/(k*(2*k+1)*Math.pow(16,k)); });
+  function kappa(t){ if(t>1) t=2-t; let r=t*(1-Math.log(Math.PI*t/4)); CO.forEach((c,i)=>{ r-=c*Math.pow(t,2*i+3); }); return 2/Math.PI*r; }
+  function proj(p){
+    const a=az*rad, e=el*rad, D=p[0]*Math.sin(a)+p[1]*Math.cos(a);
+    return [CX+S*(p[0]*Math.cos(a)-p[1]*Math.sin(a)), CY-S*p[2]*Math.cos(e)+S*D*Math.sin(e)];
+  }
+  const pts=(arr)=>arr.map(p=>proj(p).map(c=>c.toFixed(1)).join(',')).join(' ');
+  function add(tag,attrs,text){ const n=document.createElementNS(NS,tag); for(const k in attrs) n.setAttribute(k,attrs[k]); if(text!=null) n.innerHTML=/\bup\b/.test(attrs['class'])?text.replace(/[pKδ]/g,'<tspan font-style="italic">$&</tspan>'):text; svg.appendChild(n); }
+  function lbl(p,s,dx,dy,cls,anchor){ const a=proj(p); add('text',{x:a[0]+dx,y:a[1]+dy,'class':cls||'lbl','text-anchor':anchor||'start'},s); }
+  function dot(p,cls){ const a=proj(p); add('circle',{cx:a[0],cy:a[1],r:4,'class':cls}); }
+  const dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2], cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+  // facets of {y: |<b,y>| <= h(b) for b in B}, where B consists of the vertices (+-1,+-1,1) of K-hat
+  const B=[[1,1,1],[1,-1,1],[-1,1,1],[-1,-1,1]];
+  function facets(h){
+    const H=[]; for(const b of B) for(const s of [1,-1]) H.push([b.map(c=>s*c),h(b)]);
+    const V=[];
+    for(let i=0;i<8;i++) for(let j=0;j<i;j++) for(let k=0;k<j;k++){
+      const [n,a]=H[i], [m,b]=H[j], [l,c]=H[k], mn=cr(m,l), det=dt(n,mn); if(Math.abs(det)<1e-9) continue;
+      const q=cr(l,n), r=cr(n,m), y=[0,1,2].map(t=>(a*mn[t]+b*q[t]+c*r[t])/det);
+      if(H.every(([g,f])=>dt(g,y)<=f+1e-9)&&!V.some(w=>Math.hypot(w[0]-y[0],w[1]-y[1],w[2]-y[2])<1e-7)) V.push(y);
+    }
+    return H.map(([n,f])=>{
+      const P=V.filter(y=>Math.abs(dt(n,y)-f)<1e-7), m=[0,1,2].map(t=>P.reduce((r,y)=>r+y[t],0)/P.length), e=cr(n,[0,0,1]), g=cr(n,e), ln=Math.sqrt(dt(n,n));
+      const ang=(y)=>{ const w=[0,1,2].map(t=>y[t]-m[t]); return Math.atan2(dt(w,g)/ln,dt(w,e)); };
+      return {n, P:P.sort((y,z)=>ang(y)-ang(z))};
+    }).filter(F=>F.P.length>2);
+  }
+  const c=(b)=>1-b[0]*X[0]-b[1]*X[1];
+  function draw(){
+    queued=false; left.textContent=''; right.textContent='';
+    const d=4/Math.PI*Math.exp(1-1/sl.value), a=az*rad, e=el*rad;
+    if(d>=0.01) val.textContent='= '+d.toFixed(2);
+    else { const k=Math.floor(Math.log10(d)+1e-9); val.innerHTML='= '+(d/Math.pow(10,k)).toFixed(1)+'·10<sup>−'+(-k)+'</sup>'; }
+    const view=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)];
+    // left panel
+    svg=left;
+    const E=[[1,0],[0,1],[-1,0],[0,-1]], sec=(r,s)=>E.map(q=>[r*q[0],r*q[1],s]), top=[0,0,1];
+    // the facet between E[k] and E[k+1] on the side sg has outer normal E[k]+E[k+1]+sg*e_3
+    const front=(k,sg)=>{ const q=E[k%4], t=E[(k+1)%4]; return (q[0]+t[0])*view[0]+(q[1]+t[1])*view[1]+sg*view[2]>0; };
+    const edge=(p,q,vis)=>add('polyline',{points:pts([p,q]),'class':vis?'cone':'drop'});
+    add('polygon',{points:pts(sec(1,0)),'class':'conetop'});
+    for(let k=0;k<4;k++){
+      const p=[E[k][0],E[k][1],0], t=E[(k+1)%4];
+      edge(p,[t[0],t[1],0],front(k,1)||front(k,-1));
+      for(const sg of [1,-1]) edge(p,[0,0,sg],front(k,sg)||front(k+3,sg));
+    }
+    add('polygon',{points:pts(sec(d,1-d)),'class':'wset'});
+    const x0=[X[0],X[1],0], xh=[d*X[0],d*X[1],1-d];
+    add('polyline',{points:pts([x0,top]),'class':'trivial'});
+    dot([0,0,0],'pt small'); dot(x0,'pt small'); dot(top,'pt small'); dot(xh,'pt');
+    const byX=(s)=>s.slice().sort((p,q)=>proj(p)[0]-proj(q)[0]), K0=byX(sec(1,0)), K1=byX(sec(d,1-d));
+    lbl([0,0,0],'0',-14,5,'lbl up'); lbl(x0,'ξ',8,6); lbl(top,'(0,1)',10,-4,'lbl up');
+    lbl(xh,'ξ',9,10); lbl(xh,'ˆ',10,2,'lbl hat');
+    lbl(K0[0],'K°',-10,5,'lbl up','end'); lbl(K1[0],'δK° × {1−δ}',-10,2,'lbl small up wl','end');
+    lbl([0,0,-1],'K°',8,14,'lbl up'); lbl([0,0,-1],'ˆ',12,7,'lbl hat');
+    // right panel: the fiber divided by kappa(delta), hidden edges dotted
+    svg=right;
+    const k0=kappa(d), F=facets((b)=>kappa(d*c(b))/k0), vis=(f)=>dt(f.n,view)>0;
+    for(const f of F) if(!vis(f)) add('polygon',{points:pts(f.P),'class':'fibback'});
+    dot([0,0,0],'pt small'); lbl([0,0,0],'0',-14,5,'lbl up');
+    for(const f of F) if(vis(f)) add('polygon',{points:pts(f.P),'class':'fib'});
+    const seen=new Set();   // every visible edge of the limit once, so that the dashes do not overlap
+    for(const f of facets(c)) if(vis(f)) f.P.forEach((y,i)=>{ const z=f.P[(i+1)%f.P.length], key=[y,z].map(w=>w.map(t=>Math.round(t*1e4)).join()).sort().join(';');
+      if(!seen.has(key)){ seen.add(key); add('polyline',{points:pts([y,z]),'class':'trivial'}); } });
+    const p=[-X[0],-X[1],1], q=[X[0],X[1],-1];
+    dot(p,'pt small'); dot(q,'pt small'); lbl(p,'(−ξ,1)',10,-4,'lbl up'); lbl(q,'(ξ,−1)',10,14,'lbl up');
+  }
+  const redraw=()=>{ if(!queued){ queued=true; requestAnimationFrame(draw); } };
+  // pointer position in the coordinates of the left svg, relative to the point xi
+  const rel=(ev)=>{ const r=left.getBoundingClientRect(), q=proj([X[0],X[1],0]), k=380/r.width; return [(ev.clientX-r.left)*k-q[0],(ev.clientY-r.top)*k-q[1]]; };
+  const onX=(ev)=>Math.hypot(...rel(ev))<(ev.pointerType==='touch'?24:13);
+  function moveX(ev){ // invert proj on the plane s=0, and keep |xi|_1 <= 0.95
+    const q=proj([X[0],X[1],0]), m=rel(ev), a=az*rad, h=(q[0]+m[0]-drag.off[0]-CX)/S, D=(q[1]+m[1]-drag.off[1]-CY)/(S*Math.sin(el*rad));
+    const y=[h*Math.cos(a)+D*Math.sin(a),D*Math.cos(a)-h*Math.sin(a)], k=Math.max(1,(Math.abs(y[0])+Math.abs(y[1]))/0.95);
+    X=[y[0]/k,y[1]/k];
+  }
+  for(const g of [left,right]){
+    g.addEventListener('pointerdown',(ev)=>{ drag=g===left&&onX(ev)?{off:rel(ev)}:{at:[ev.clientX,ev.clientY,az,el]}; g.setPointerCapture(ev.pointerId); });
+    g.addEventListener('pointermove',(ev)=>{
+      if(!drag){ if(g===left) g.style.cursor=onX(ev)?'move':''; return; }
+      if(drag.off) moveX(ev);
+      else { az=drag.at[2]-(ev.clientX-drag.at[0])*0.5; el=Math.max(5,Math.min(85,drag.at[3]+(ev.clientY-drag.at[1])*0.4)); }
+      redraw(); });
+    const stop=()=>{ drag=null; }; g.addEventListener('pointerup',stop); g.addEventListener('pointercancel',stop);
+  }
+  sl.addEventListener('input',redraw);
+  box.querySelector('button').addEventListener('click',()=>{ X=X0; az=AZ0; el=EL0; sl.value=D0; redraw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

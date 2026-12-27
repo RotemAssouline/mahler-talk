@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-Phi-W</title>
+<!-- made by scripts/figures.py from polytopes.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script src="fig-phi-w.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure interactive" id="fig-Phi-W"></div>
+<script>
+figPhiW();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-domain</title>
+<!-- made by scripts/figures.py from fibers.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure" id="fig-domain"></div>
+<script>
+(function(){ const dv = { container: document.getElementById("fig-domain") };
+// The lens D = F(unit disk) and its boundary law
+// Mahler proof whiteboard. Convention: D = {t + iv : |t| <= 1, |v| <= lambda(t)} contains (-1,1); z = x + iy.
+// Needs the Dataview plugin with "Enable JavaScript Queries" switched on.
+// SIZE: the figure is at most DEFAULT_WIDTH pixels wide, and shrinks with the page.
+const DEFAULT_WIDTH = 680;
+const FIG_KEY = 'mahler-fig-1-lens';
+const root = dv.container;
+root.classList.add('mfig-root');
+const PI = Math.PI, NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ const e=document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+// ---------- LaTeX labels: rendered through MathJax via the require('obsidian') shim; plain text if unavailable ----------
+const OBS=(()=>{ try { return require('obsidian'); } catch(e){ return null; } })();
+let mathFlush=false;
+function texNode(tex){
+  if (OBS && OBS.renderMath){ try { const m=OBS.renderMath(tex,false);
+    if (!mathFlush){ mathFlush=true; Promise.resolve().then(()=>{ mathFlush=false; try { OBS.finishRenderMath(); } catch(e){} }); }
+    return m; } catch(e){} }
+  const s=document.createElement('span'); s.textContent=tex; return s; }
+// (x,y) is the baseline point, anchor as for <text>
+function texLabel(parent, x, y, tex, cls, anchor){ const W=200, H=28; anchor=anchor||'start';
+  const fo=el('foreignObject',{x:anchor==='middle'?x-W/2:(anchor==='end'?x-W:x), y:y-19, width:W, height:H, 'class':'lens-tex'},parent);
+  const d=document.createElement('div'); d.className='lens-texbox '+(cls||'svgtext'); d.style.textAlign=anchor==='middle'?'center':(anchor==='end'?'right':'left');
+  d.appendChild(texNode(tex)); fo.appendChild(d); return fo; }
+
+// ---------- shared styles; colours follow the Obsidian theme ----------
+const style=document.createElement('style');
+style.textContent=`
+.mfig-root foreignObject.lens-tex { overflow:visible; pointer-events:none; }
+.mfig-root .lens-texbox { line-height:28px; white-space:nowrap; font-size:16px; color:var(--text-normal); }
+.mfig-root .lens-texbox.svgmuted { font-size:14px; color:var(--text-muted); }
+.mfig-root .mfig-box.narrow .lens-texbox { font-size:20px; }
+.mfig-root .mfig-box.narrow .lens-texbox.svgmuted { font-size:17px; }
+.mfig-root { --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#4a3aa7; --lx:#c9d6e6; --flush:#2a78d6; --sunk:#eb6834; --hullc:#8a3fb8; --ok:#1d8a5a; --warn:#b4521c; }
+.theme-dark .mfig-root { --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; --lx:#3b4a5e; --flush:#3987e5; --sunk:#d95926; --hullc:#c38ae8; --ok:#4cc08a; --warn:#f08a4b; }
+.mfig-root .mfig-box { margin:0 auto; }
+.mfig-root .mfig-controls { display:flex; flex-wrap:wrap; gap:.4rem .6rem; align-items:center; font-size:.85em; margin:.25rem 0 .45rem; }
+.mfig-root .mfig-controls button { font-size:.9em; padding:.2rem .55rem; cursor:pointer; }
+.mfig-root .mfig-controls button[aria-pressed="true"] { outline:2px solid var(--interactive-accent); }
+.mfig-root .mfig-controls label { display:inline-flex; align-items:center; gap:.3rem; }
+.mfig-root .mfig-controls input[type=range] { width:7rem; }
+.mfig-root .mfig-two { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; align-items:start; }
+.mfig-root .mfig-box.narrow .mfig-two { grid-template-columns:1fr; }
+.mfig-root svg.fig, .mfig-root canvas.fig { box-sizing:border-box; width:100%; height:auto; display:block; background:var(--background-primary); border:1px solid var(--background-modifier-border); border-radius:4px; user-select:none; -webkit-user-select:none; }
+.mfig-root canvas.fig { aspect-ratio:1/1; touch-action:none; cursor:grab; }
+.mfig-root .svgtext { font-family:var(--font-interface, sans-serif); font-size:12px; fill:var(--text-normal); }
+.mfig-root .svgmuted { font-family:var(--font-interface, sans-serif); font-size:11px; fill:var(--text-muted); }
+.mfig-root .readout { display:grid; grid-template-columns:repeat(auto-fit, minmax(9rem, 1fr)); gap:.25rem .9rem; margin-top:.35rem; font-size:.8em; font-variant-numeric:tabular-nums; }
+.mfig-root .readout > div { min-width:0; overflow-wrap:anywhere; }
+.mfig-root .k { color:var(--text-muted); }
+.mfig-root .legend { display:flex; flex-wrap:wrap; gap:.3rem .9rem; font-size:.78em; color:var(--text-muted); margin:.25rem 0; }
+.mfig-root .legend .sw { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:.35rem; border-radius:2px; }
+`;
+root.appendChild(style);
+// Colours are read from the page body (always attached) and a fixed palette, never from this block's own
+// element: Dataview runs the code before the block is attached, when the block's styles do not resolve yet.
+const TOKENS={'--fg':'--text-normal','--muted':'--text-muted','--rule':'--background-modifier-border','--accent':'--interactive-accent','--card':'--background-secondary','--surface':'--background-primary','--bg':'--background-primary'};
+const PALETTE={
+  light:{'--s1':'#2a78d6','--s2':'#eb6834','--s3':'#1baf7a','--s4':'#eda100','--s5':'#e87ba4','--s6':'#4a3aa7','--lx':'#c9d6e6','--flush':'#2a78d6','--sunk':'#eb6834','--hullc':'#8a3fb8','--ok':'#1d8a5a','--warn':'#b4521c',
+          '--fg':'#222222','--muted':'#777777','--rule':'#dddddd','--accent':'#5b6bd5','--card':'#f2f2f2','--surface':'#ffffff','--bg':'#ffffff'},
+  dark:{'--s1':'#3987e5','--s2':'#d95926','--s3':'#199e70','--s4':'#c98500','--s5':'#d55181','--s6':'#9085e9','--lx':'#3b4a5e','--flush':'#3987e5','--sunk':'#d95926','--hullc':'#c38ae8','--ok':'#4cc08a','--warn':'#f08a4b',
+          '--fg':'#dcddde','--muted':'#999999','--rule':'#3a3a3a','--accent':'#8a7cf0','--card':'#262626','--surface':'#1e1e1e','--bg':'#1e1e1e'} };
+const isDark=()=>document.body.classList.contains('theme-dark');
+function css(name){
+  const pal=PALETTE[isDark()?'dark':'light'];
+  if (TOKENS[name]){ const v=getComputedStyle(document.body).getPropertyValue(TOKENS[name]).trim(); if (v) return v; }
+  return pal[name]||'#888888';
+}
+
+// ---------- the box that sets the figure's width ----------
+const box=document.createElement('div'); box.className='mfig-box'; root.appendChild(box);
+box.style.maxWidth=DEFAULT_WIDTH+'px';
+const q=(id)=>root.querySelector('[data-id="'+id+'"]');
+function setupBox(){
+  // keep clicks and drags inside the figure from reaching the Obsidian editor (Live Preview)
+  for (const ev of ['mousedown','pointerdown','touchstart']) root.addEventListener(ev,(e)=>e.stopPropagation());
+}
+// redraw only when Obsidian switches between light and dark; stop watching once this block is gone
+function onTheme(fn){ let dark=isDark(), seen=false; const mo=new MutationObserver(()=>{ if (root.isConnected) seen=true; else if (seen){ mo.disconnect(); return; } const d=isDark(); if (d!==dark){ dark=d; fn(); } }); mo.observe(document.body,{attributes:true,attributeFilter:['class']}); }
+
+box.insertAdjacentHTML('beforeend','<svg class="fig" data-id="svgA" viewBox="0 0 720 380" role="img" aria-description="Unit disk with marked angles, and the lens with the images of those angles at equally spaced abscissae"></svg>');
+setupBox();
+
+// ---------- the lens half-height lambda(t): lambda'(t) = -(2/pi) artanh(sin(pi t/2)), lambda(1) = 0 ----------
+const NT=801, lamTab=new Float64Array(NT), SUBS=48;
+const dl=(s)=>{ const x=Math.sin(PI*s/2); return (2/PI)*0.5*Math.log((1+x)/(1-x)); };
+lamTab[NT-1]=0;
+for (let n=NT-2;n>=0;n--){ const ns=n>NT-6?SUBS*400:SUBS; const a=n/(NT-1), h=1/((NT-1)*ns); let s=0; for (let k=0;k<ns;k++) s+=dl(a+(k+0.5)*h); lamTab[n]=lamTab[n+1]+s*h; }
+function lam(t){ t=Math.abs(t); if (t>=1) return 0; const x=t*(NT-1), i=Math.floor(x), f=x-i; return lamTab[i]*(1-f)+lamTab[Math.min(i+1,NT-1)]*f; }
+
+// ---------- F(z) = (8/pi^2) sum z^(2j+1)/(2j+1)^2 by its power series ----------
+  function F(re, im){ let sr=0, si=0, pr=re, pi_=im; // z^(2j+1)
+    const z2r = re*re-im*im, z2i = 2*re*im;
+    for (let j=0;j<400;j++){ const m=2*j+1, c=1/(m*m); sr+=c*pr; si+=c*pi_; const nr=pr*z2r-pi_*z2i, ni=pr*z2i+pi_*z2r; pr=nr; pi_=ni; }
+    return [8/(PI*PI)*sr, 8/(PI*PI)*si]; }
+
+// ---------- the figure ----------
+  // on narrow screens the lens goes below the disk, and the labels are enlarged, so that they stay legible
+  const isNarrow=()=>box.clientWidth>0 && box.clientWidth<500;
+  let narrow=isNarrow();
+  function drawLens(){
+    const svg=q('svgA'); svg.innerHTML='';
+    box.classList.toggle('narrow',narrow);
+    svg.setAttribute('viewBox', narrow?'0 0 400 690':'0 0 720 380');
+    const L=narrow?{cx:200,cy:180,r:130}:{cx:170,cy:190,r:130}, R=narrow?{cx:200,cy:550,s:130}:{cx:540,cy:190,s:130};
+    const muted=css('--muted'), fg=css('--fg'), rule=css('--rule'), s1=css('--s1'), s2=css('--s2');
+    // left: unit circle
+    el('circle',{cx:L.cx,cy:L.cy,r:L.r,fill:'none',stroke:fg,'stroke-width':1.5},svg);
+    el('line',{x1:L.cx-L.r-10,y1:L.cy,x2:L.cx+L.r+10,y2:L.cy,stroke:rule,'stroke-width':1},svg);
+    el('line',{x1:L.cx,y1:L.cy-L.r-10,x2:L.cx,y2:L.cy+L.r+10,stroke:rule,'stroke-width':1},svg);
+    // conformal grid: circles r=0.5,0.8 and rays
+    for (const r of [0.5,0.8]) el('circle',{cx:L.cx,cy:L.cy,r:L.r*r,fill:'none',stroke:rule,'stroke-width':1,'stroke-dasharray':'3 3'},svg);
+    for (let a=0;a<12;a++){ const th=a*PI/6; el('line',{x1:L.cx,y1:L.cy,x2:L.cx+L.r*Math.cos(th),y2:L.cy-L.r*Math.sin(th),stroke:rule,'stroke-width':1,'stroke-dasharray':'3 3'},svg); }
+    texLabel(svg,L.cx,L.cy-L.r-18,'\\mathbb{D}','svgtext','middle');
+    texLabel(svg,L.cx+L.r+6,L.cy+4,'1','svgmuted');
+    texLabel(svg,L.cx+4,L.cy-L.r-2,'i','svgmuted');
+    // right: lens (contains the interval (-1,1) of the real axis)
+    const X=(t)=>R.cx+R.s*t, Y=(v)=>R.cy-R.s*v;
+    el('line',{x1:X(-1.12),y1:R.cy,x2:X(1.12),y2:R.cy,stroke:rule,'stroke-width':1},svg);
+    el('line',{x1:R.cx,y1:Y(0.88),x2:R.cx,y2:Y(-0.88),stroke:rule,'stroke-width':1},svg);
+    // images of circles and rays
+    function path(points){ return points.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(2)+' '+Y(p[1]).toFixed(2)).join(' '); }
+    for (const r of [0.5,0.8]){ const pts=[]; for(let a=0;a<=240;a++){ const th=2*PI*a/240; pts.push(F(r*Math.cos(th), r*Math.sin(th))); } el('path',{d:path(pts)+' Z',fill:'none',stroke:rule,'stroke-width':1,'stroke-dasharray':'3 3'},svg); }
+    for (let a=0;a<12;a++){ const th=a*PI/6, pts=[]; for(let n=0;n<=60;n++){ const r=0.995*n/60; pts.push(F(r*Math.cos(th), r*Math.sin(th))); } el('path',{d:path(pts),fill:'none',stroke:rule,'stroke-width':1,'stroke-dasharray':'3 3'},svg); }
+    // boundary: upper branch v=+lambda(t) (sigma=+1), lower branch v=-lambda(t) (sigma=-1)
+    const upB=[], loB=[]; for(let n=0;n<=400;n++){ const t=-1+2*n/400; upB.push([t,lam(t)]); loB.push([t,-lam(t)]); }
+    el('path',{d:path(upB),fill:'none',stroke:s1,'stroke-width':2},svg);
+    el('path',{d:path(loB),fill:'none',stroke:s2,'stroke-width':2},svg);
+    // projections of the marked points to the real axis: the abscissae t = 1-2*theta/pi are equally spaced
+    for (const sd of [15,45,75,105,135,165]){ const t=1-2*(sd*PI/180)/PI, w=lam(t);
+      el('line',{x1:X(t),y1:Y(w),x2:X(t),y2:Y(-w),stroke:muted,'stroke-width':1,'stroke-dasharray':'2 3'},svg);
+      el('circle',{cx:X(t),cy:R.cy,r:3,fill:fg},svg); }
+    // marked angles 15,45,...,165 degrees on the upper semicircle (blue) and mirrored on the lower one (orange)
+    for (const sd of [15,45,75,105,135,165]){ const th=sd*PI/180, t=1-2*th/PI, w=lam(t);
+      el('circle',{cx:L.cx+L.r*Math.cos(th),cy:L.cy-L.r*Math.sin(th),r:4.5,fill:s1,stroke:css('--surface'),'stroke-width':1.5},svg);
+      el('circle',{cx:X(t),cy:Y(w),r:4.5,fill:s1,stroke:css('--surface'),'stroke-width':1.5},svg);
+      el('circle',{cx:L.cx+L.r*Math.cos(th),cy:L.cy+L.r*Math.sin(th),r:4.5,fill:s2,stroke:css('--surface'),'stroke-width':1.5},svg);
+      el('circle',{cx:X(t),cy:Y(-w),r:4.5,fill:s2,stroke:css('--surface'),'stroke-width':1.5},svg);
+    }
+    // half-height annotation at t0 = 1/2, along a projection line, so that the label sits in the wider gap to its right
+    const t0=1/2, w0=lam(t0);
+    const defs=el('defs',{},svg); const mk=el('marker',{id:'mfigArrLens',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto'},defs); el('path',{d:'M0 0 L10 5 L0 10 z',fill:fg},mk);
+    el('line',{x1:X(t0),y1:Y(0),x2:X(t0),y2:Y(w0)+3,stroke:fg,'stroke-width':1.2,'marker-end':'url(#mfigArrLens)'},svg);
+    texLabel(svg,X(t0)+6,Y(w0/2)+4,'\\lambda(t)','svgtext');
+    texLabel(svg,R.cx,R.cy-(narrow?122:148),'D=F(\\mathbb{D})','svgtext','middle');
+    texLabel(svg,X(1)+5,R.cy+14,'1','svgmuted','start'); texLabel(svg,X(-1)-5,R.cy+14,'-1','svgmuted','end');
+    // arrow between panels
+    if (narrow){
+      el('line',{x1:L.cx,y1:L.cy+L.r+18,x2:L.cx,y2:R.cy-155,stroke:fg,'stroke-width':1.2,'marker-end':'url(#mfigArrLens)'},svg);
+      texLabel(svg,L.cx+12,(L.cy+L.r+18+R.cy-155)/2+7,'F','svgtext');
+    } else {
+      el('line',{x1:L.cx+L.r+36,y1:L.cy,x2:X(-1)-22,y2:R.cy,stroke:fg,'stroke-width':1.2,'marker-end':'url(#mfigArrLens)'},svg);
+      texLabel(svg,(L.cx+L.r+36+X(-1)-22)/2,L.cy-8,'F','svgtext','middle');
+    }
+  }
+drawLens();
+onTheme(drawLens);
+new ResizeObserver(()=>{ const n=isNarrow(); if (n!==narrow){ narrow=n; drawLens(); } }).observe(box);
+})();
+</script>
+</body>
+</html>

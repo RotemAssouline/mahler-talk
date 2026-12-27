@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-balls</title>
+<!-- made by scripts/figures.py from equality-case.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure" id="fig-balls">
+<div class="panel">
+<svg viewBox="20 25 260 235" role="img" aria-label="Three squares that intersect pairwise and have a common rectangle.">
+<rect x="27" y="37" width="136" height="136" class="b1"/>
+<rect x="145" y="35" width="110" height="110" class="b2"/>
+<rect x="103" y="128" width="124" height="124" class="b3"/>
+<rect x="145" y="128" width="18" height="17" class="common"/>
+<circle cx="95" cy="105" r="3" class="ctr"/><text x="101" y="110">x<tspan dy="4" font-size="11">1</tspan></text>
+<circle cx="200" cy="90" r="3" class="ctr"/><text x="206" y="95">x<tspan dy="4" font-size="11">2</tspan></text>
+<circle cx="165" cy="190" r="3" class="ctr"/><text x="171" y="195">x<tspan dy="4" font-size="11">3</tspan></text>
+</svg>
+<div class="mathjax_process">\(K=[-1,1]^2\)</div>
+</div>
+<div class="panel">
+<svg viewBox="20 25 260 235" role="img" aria-label="Three regular hexagons that intersect pairwise, with a triangular gap between them and no common point.">
+<polygon points="158,190 128,241.96 68,241.96 38,190 68,138.04 128,138.04" class="b1"/>
+<polygon points="262,190 232,241.96 172,241.96 142,190 172,138.04 232,138.04" class="b2"/>
+<polygon points="210,99.93 180,151.89 120,151.89 90,99.93 120,47.97 180,47.97" class="b3"/>
+<circle cx="98" cy="190" r="3" class="ctr"/><text x="104" y="195">x<tspan dy="4" font-size="11">1</tspan></text>
+<circle cx="202" cy="190" r="3" class="ctr"/><text x="208" y="195">x<tspan dy="4" font-size="11">2</tspan></text>
+<circle cx="150" cy="99.93" r="3" class="ctr"/><text x="156" y="104.93">x<tspan dy="4" font-size="11">3</tspan></text>
+</svg>
+<div class="mathjax_process">\(K\) a regular hexagon</div>
+</div>
+</div>
+<script>
+
+</script>
+</body>
+</html>
