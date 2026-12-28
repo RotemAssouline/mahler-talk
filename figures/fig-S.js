@@ -48,6 +48,15 @@ style.textContent=`
 .mfig-root .f3-legend { display:flex; flex-wrap:wrap; gap:.3rem .9rem; font-size:.92em; color:var(--text-muted); margin:.25rem 0; }
 .mfig-root .f3-legend .f3-row { flex-basis:100%; }
 .mfig-root .f3-legend .f3-sw { display:inline-block; width:.8rem; height:.8rem; vertical-align:-2px; margin-right:.3rem; border-radius:2px; }
+#${ID}.f3-wide:not(.mob-fig) .mfig-box { display:block; width:auto; left:0; transform:none; }
+#${ID}.f3-wide:not(.mob-fig) .f3-side { display:flex; flex-wrap:wrap; column-gap:2.2rem; font-size:.8em; margin-bottom:.35rem; }
+#${ID}.f3-wide:not(.mob-fig) .f3-side .mfig-controls { flex-wrap:nowrap; white-space:nowrap; font-size:1.08em; }
+#${ID}.f3-wide:not(.mob-fig) .f3-side .mfig-controls .k { display:none; }
+#${ID}.f3-wide:not(.mob-fig) .f3-legend { flex-basis:100%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem; align-items:end; line-height:1.5; font-size:.95em; }
+#${ID}.f3-wide:not(.mob-fig) .f3-eps { grid-column:3; grid-row:1; display:grid; grid-template-columns:auto auto; justify-content:start; column-gap:1.6rem; }
+#${ID}.f3-wide:not(.mob-fig) .f3-eps + .f3-row { font-size:1.2em; line-height:1.4; }
+#${ID}.f3-wide:not(.mob-fig) .f3-three { grid-template-columns:1fr 1fr 1fr; }
+#${ID}.f3-wide:not(.mob-fig) .f3-view:last-child { display:none; }
 `;
 root.appendChild(style);
 const TOKENS={'--fg':'--text-normal','--muted':'--text-muted','--rule':'--background-modifier-border','--accent':'--interactive-accent','--card':'--background-secondary','--surface':'--background-primary'};
@@ -85,13 +94,13 @@ box.insertAdjacentHTML('beforeend',`<div class="f3-side"><div class="mfig-contro
   <button type="button" data-body="octagon">octagon</button>
   <button type="button" data-body="random">random</button>
 </div>
-<div class="mfig-controls"><span>$k$:</span><input type="range" min="0" max="7" step="1" value="7" data-id="ks" aria-label="k"><span data-id="kv" style="min-width:2.5em">$\\infty$</span></div>
+<div class="mfig-controls" style="display:none"><span>$k$:</span><input type="range" min="0" max="7" step="1" value="7" data-id="ks" aria-label="k"><span data-id="kv" style="min-width:2.5em">$\\infty$</span></div>
 <div class="mfig-controls"><span>Basis $J$:</span><span data-id="jbtns" style="display:contents"></span><span class="k">Click or drag on $K$ or on the torus.</span></div>
 <div class="f3-legend" data-id="leg"></div></div>
 <div class="f3-three">
   <div class="f3-view"><canvas class="fig f3-cv" data-id="cvX" aria-description="The body K, shaded by the number of sign patterns eps with x in K_{J,eps}"></canvas><div class="f3-vlabel">$K$</div></div>
   <div class="f3-view"><canvas class="fig f3-cv" data-id="cvY" aria-description="The polytope P_x and the four candidate points y, one per sign pattern"></canvas><div class="f3-vlabel">$P_x$</div></div>
-  <div class="f3-view"><canvas class="fig f3-cv" data-id="cvT" aria-description="The torus of arguments, with the set tau_J(S_J)"></canvas><div class="f3-vlabel" data-id="tlab">$S_J$: phases</div></div>
+  <div class="f3-view"><canvas class="fig f3-cv" data-id="cvT" aria-description="The torus of arguments, with the set tau_J(S_J)"></canvas><div class="f3-vlabel" data-id="tlab">$S_J$ (phases)</div></div>
   <div class="f3-view"><canvas class="fig f3-cv" data-id="cvR" aria-description="The moduli of the points of S_J with the highlighted arguments"></canvas><div class="f3-vlabel" data-id="rlab">$S_J$: moduli</div></div>
 </div>`);
 mathify(box); setupBox();
@@ -156,7 +165,7 @@ function stripVerts(B){ const V=[]; for (let i=0;i<B.length;i++) for (let j=i+1;
   return hull(V); }
 
 // ---------- state ----------
-const EPS=[[1,1],[1,-1],[-1,1],[-1,-1]], ECOL=['--s1','--s2','--s3','--s4'];
+const EPS=[[1,1],[1,-1],[-1,1],[-1,-1]], ECOL=['--s1','--s2','--s2','--s1'];
 const sgn=(e)=>e>0?'+':'−';
 let B=BODIES.hexagon, J=[0,1], Kv=[], Kpol=[], M=null, others=[], hover=null, cols=null;
 function feasAt(q1,q2,e1,e2){ // is (J,eps) feasible at x = B_J^{-1} q ?
@@ -178,7 +187,7 @@ function setJ(JJ){ J=JJ; M=inv2(B,J[0],J[1]); others=B.map((r,k)=>k).filter(k=>k
   rasterize(); readout(); draw(); }
 
 function readout(){
-  setHTML(q('leg'), EPS.map(([e1,e2],n)=>'<span><i class="f3-sw" style="background:var('+ECOL[n]+')"></i>$\\varepsilon=('+sgn(e1)+','+sgn(e2)+')$</span>').join('')+'<span class="f3-row">grey (top left): '+'the number of $\\varepsilon$ with $x\\in K_{J,\\varepsilon}$: '+''+[0,2,4].map(n=>'<span style="white-space:nowrap"><i class="f3-sw" style="background:'+rgba(rgb(css('--fg')),0.12*n)+';border:1px solid '+css('--rule')+'"></i>'+n+'</span>&ensp;').join('')+'</span><span class="f3-row">top right: the lines $\\langle b_j,y\\rangle=\\pm\\lambda(\\langle b_j,x\\rangle)$, $j\\in J$ (dashed), and the points $y$ with '+'$\\langle b_j,y\\rangle=\\varepsilon_j\\lambda(\\langle b_j,x\\rangle)$ for $j\\in J$, filled if $y\\in P_x$'+'</span>'); }
+  setHTML(q('leg'), '<div class="f3-eps">'+EPS.slice(0,2).map(([e1,e2],n)=>'<span><i class="f3-sw" style="background:var('+ECOL[n]+')"></i>$\\varepsilon=('+sgn(e1)+','+sgn(e2)+'),\\,('+sgn(-e1)+','+sgn(-e2)+')$</span>').join('')+'</div><span class="f3-row">'+EPS.slice(0,2).map(([e1,e2],n)=>{ const k=(a,b)=>'K_{\\{'+(J[0]+1)+','+(J[1]+1)+'\\},('+sgn(a)+','+sgn(b)+')}'; return '<i class="f3-sw" style="background:var('+ECOL[n]+')"></i>$'+k(e1,e2)+'='+k(-e1,-e2)+'$'; }).join('<br>')+'</span><span class="f3-row">dashed: the lines $\\langle b_j,y\\rangle=\\pm\\lambda(\\langle b_j,x\\rangle)$, $j\\in J$<br>points: '+'$\\langle b_j,y\\rangle=\\varepsilon_j\\lambda(\\langle b_j,x\\rangle)$, filled if $y\\in P_x$'+'</span>'); }
 
 // ---------- panels: logical size 360 x 360; rasters cached per (body, J, theme) ----------
 const SZ=360, RES=()=>Math.min(3,Math.max(1,Math.ceil(window.devicePixelRatio||1)));
@@ -197,7 +206,7 @@ function rasterize(){
   const P=RES(), W=SZ*P, mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=W; return c; };
   // x-plane: alpha grows with the number of feasible sign patterns
   { const c=mk(), ctx=c.getContext('2d'), im=ctx.createImageData(W,W), d=im.data;
-    for (let py=0;py<W;py++) for (let px=0;px<W;px++){ const x=[((px+0.5)/P-180)/SX,(180-(py+0.5)/P)/SX]; if (!inK(x)) continue; const q1=dot(B[J[0]],x), q2=dot(B[J[1]],x); let n=0; for (const [e1,e2] of EPS) if (feasAt(q1,q2,e1,e2)) n++; if (!n) continue; const o=4*(py*W+px); d[o]=cols.fg[0]; d[o+1]=cols.fg[1]; d[o+2]=cols.fg[2]; d[o+3]=Math.round(255*0.12*n); }
+    for (let py=0;py<W;py++) for (let px=0;px<W;px++){ const x=[((px+0.5)/P-180)/SX,(180-(py+0.5)/P)/SX]; if (!inK(x)) continue; const q1=dot(B[J[0]],x), q2=dot(B[J[1]],x); const on=[]; EPS.forEach(([e1,e2],n)=>{ if (n<2&&feasAt(q1,q2,e1,e2)) on.push(n); }); if (!on.length) continue; const c=cols.eps[on[Math.floor((px+py)/(8*P))%on.length]], o=4*(py*W+px); d[o]=c[0]; d[o+1]=c[1]; d[o+2]=c[2]; d[o+3]=115; }
     ctx.putImageData(im,0,0); ras.X=c; }
   // torus
   { const c=mk(), ctx=c.getContext('2d'), im=ctx.createImageData(W,W), d=im.data; const cnt=[0,0,0,0], sx=[0,0,0,0], sy=[0,0,0,0];

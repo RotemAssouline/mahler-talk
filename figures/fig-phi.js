@@ -14,7 +14,7 @@ const PI=Math.PI, NS='http://www.w3.org/2000/svg';
 function el(tag, attrs, parent){ const e=document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 // labels: italic serif letters and Unicode subscripts, as plain SVG text
 function label(parent, x, y, segs, size, anchor, color, bold){ const t=el('text',{x:x,y:y,'text-anchor':anchor||'middle'},parent);
-  t.style.fontFamily='var(--font-interface, sans-serif)'; t.style.fontSize=(size||12)+'px'; t.style.fill=color||css('--fg'); if (bold) t.style.fontWeight='600';
+  t.style.fontFamily='var(--font-interface, sans-serif)'; t.style.fontSize=(size||12)*0.75+'px'; t.style.fill=color||css('--fg'); if (bold) t.style.fontWeight='600';
   
   for (const [s,it] of segs){ const sp=el('tspan',{},t); sp.textContent=s; if (it){ sp.style.fontStyle='italic'; sp.style.fontFamily='"Times New Roman", Times, serif'; sp.style.fontSize='1.2em'; } }
   return t; }
@@ -31,9 +31,9 @@ style.textContent=`
 #fig-Phi .fc-bar { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin:0 0 .4rem; font-size:.85em; color:var(--text-muted); }
 #fig-Phi .fc-bar button { font:inherit; padding:.15rem .55rem; border:1px solid var(--background-modifier-border); border-radius:4px; background:var(--background-primary); color:var(--text-normal); cursor:pointer; }
 #fig-Phi .fc-bar button.on { border-color:var(--interactive-accent, #2a78d6); box-shadow:inset 0 0 0 1px var(--interactive-accent, #2a78d6); }
-#fig-Phi .fc-set { margin-left:.6rem; }
+#fig-Phi .fc-set, #fig-Phi [data-s] { display:none; }
 #fig-Phi .fc-fib { display:inline-flex; align-items:center; gap:.35rem; margin-left:.6rem; }
-#fig-Phi .fc-fib input { width:6rem; }
+#fig-Phi .fc-fib input { width:8rem; }
 #fig-Phi .fc-row { display:grid; grid-template-columns:1fr 1fr; gap:.4rem; align-items:start; }
 #fig-Phi svg[data-id="M"] { display:none; }
 #fig-Phi .fc-box.narrow .fc-row { grid-template-columns:1fr; }
@@ -130,11 +130,11 @@ function draw(){
     label(sL,b[0]+10*(b[0]-a[0])/Math.hypot(b[0]-a[0],b[1]-a[1]),b[1]+10*(b[1]-a[1])/Math.hypot(b[0]-a[0],b[1]-a[1])+4,[['ξ',1]],12,'middle',col); }
   hits=[];
   if (!all) for (const v of V){ const q=PL(v.Y), vc=pal[v.pi], on=v===y; hits.push({q,v});
-    if (on) el('circle',{cx:q[0],cy:q[1],r:9,fill:'none',stroke:vc,'stroke-width':1.5},sL);
-    el('circle',{cx:q[0],cy:q[1],r:5,fill:vc,stroke:surf,'stroke-width':1.5},sL);
+    if (on) el('circle',{cx:q[0],cy:q[1],r:6.5,fill:'none',stroke:vc,'stroke-width':1.5},sL);
+    el('circle',{cx:q[0],cy:q[1],r:3.5,fill:vc,stroke:surf,'stroke-width':1.5},sL);
     const nn=Math.hypot(v.Y[0],v.Y[1])||1, d=[v.Y[0]/nn,v.Y[1]/nn];
-    label(sL,q[0]+17*d[0],q[1]-17*d[1]+4,[[sgn(v.ei)+sgn(v.ej),0]],11,'middle',vc,on); }
-  const xq=PL(X); el('circle',{cx:xq[0],cy:xq[1],r:7,fill:fg,stroke:surf,'stroke-width':2},sL); label(sL,xq[0]+12,xq[1]-8,[['x',1]],12,'start');
+    label(sL,q[0]+13*d[0],q[1]-13*d[1]+3,[[sgn(v.ei)+sgn(v.ej),0]],11,'middle',vc,on); }
+  const xq=PL(X); el('circle',{cx:xq[0],cy:xq[1],r:4.5,fill:fg,stroke:surf,'stroke-width':2},sL); label(sL,xq[0]+8,xq[1]-6,[['x',1]],12,'start');
   label(sL,12,24,all?[['K',1],[', ',0],['x',1]]:[['K',1],[', ',0],['x',1],[', ',0],['P',1],['ₓ',0]],13,'start',muted);
   // middle panel: the planes of w_1, w_2, w_3
   sM.replaceChildren();
@@ -162,12 +162,12 @@ function draw(){
     const p=PR(a), q=PR(b); el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:vc,'stroke-width':on?2.4:1.5},sR); }
   if (!ball) el('path',{d:path(Kpol,PR),fill:'none',stroke:fg,'stroke-width':1.2,'stroke-opacity':0.6,'stroke-dasharray':'5 4'},sR);
   { const p=Kpol.map((u,i)=>{ const v=Kpol[(i+1)%Kpol.length]; return [(u[0]+v[0])/2,(u[1]+v[1])/2]; }).reduce((u,v)=>v[1]-v[0]<u[1]-u[0]?v:u), q=PR(p), n=Math.hypot(p[0],p[1]); label(sR,q[0]+16*p[0]/n,q[1]-16*p[1]/n+4,[['K',1],['°',0]],12,'middle'); }
-  if (all){ el('rect',{x:1,y:1,width:358,height:358,fill:muted,'fill-opacity':0.12},sR);
+  { if (all) el('rect',{x:1,y:1,width:358,height:358,fill:muted,'fill-opacity':0.12},sR);
     let p=[0,0]; for (let k=0;k<m;k++){ if (Math.abs(t[k])<1e-9) continue; const q=[p[0]+t[k]*B[k][0],p[1]+t[k]*B[k][1]], a=PR(p), b=PR(q), mid=[(a[0]+b[0])/2,(a[1]+b[1])/2], l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
       el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:fg,'stroke-width':2.4},sR);
       if (l>24) label(sR,mid[0]-13*(b[1]-a[1])/l,mid[1]+13*(b[0]-a[0])/l+4,[['p',1],[SUB[k],0],['b',1],[SUB[k],0]],11,'middle');
       p=q; } }
-  const xr=PR(XI); el('circle',{cx:xr[0],cy:xr[1],r:7,fill:fg,stroke:surf,'stroke-width':2},sR); label(sR,xr[0]+12,xr[1]-8,[['ξ',1]],12,'start');
+  const xr=PR(XI); el('circle',{cx:xr[0],cy:xr[1],r:4.5,fill:fg,stroke:surf,'stroke-width':2},sR); label(sR,xr[0]+8,xr[1]-6,[['ξ',1]],12,'start');
   // legend: the colours of the sets J; those with x in no K_{J,eps} are dimmed
   if (!all) PAIRS.forEach(([i,j],pi)=>{ const g=el('g',{opacity:V.some(v=>v.pi===pi)?1:0.35},sR), Y=24+18*pi;
     el('rect',{x:286,y:Y-10,width:11,height:11,fill:pal[pi],'fill-opacity':0.6,stroke:pal[pi]},g);

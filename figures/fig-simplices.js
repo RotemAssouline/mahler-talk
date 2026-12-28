@@ -4,7 +4,7 @@ function figSimplices(){ const dv = { container: document.getElementById("fig-si
 // Mahler proof whiteboard. Convention: D = {t + iv : |t| <= 1, |v| <= lambda(t)} contains (-1,1); z = x + iy.
 // Needs the Dataview plugin with "Enable JavaScript Queries" switched on.
 // SIZE: the figure is at most DEFAULT_WIDTH pixels wide, and shrinks with the page.
-const DEFAULT_WIDTH = 840;
+const DEFAULT_WIDTH = 1080;
 const FIG_KEY = 'mahler-fig-3-simplices-2d-3d';
 const root = dv.container;
 root.classList.add('mfig-root');
@@ -611,7 +611,7 @@ const G = (function(){
   function readX(){ const az=+$('sAz').value*PI/180, el=+$('sEl').value*PI/180, fr=+$('sFr').value;
     const u=[Math.cos(el)*Math.cos(az), Math.cos(el)*Math.sin(az), Math.sin(el)]; return scl(u, fr*G.radial(S.B,u)); }
   function writeX(v){ const L=nrm(v); if (L<1e-12){ $('sFr').value=0; } else { const u=scl(v,1/L); $('sAz').value=Math.round(Math.atan2(u[1],u[0])*180/PI); $('sEl').value=Math.round(Math.asin(Math.max(-1,Math.min(1,u[2])))*180/PI); $('sFr').value=Math.min(0.99,L/G.radial(S.B,u)).toFixed(2); } }
-  function labels(){ $('vAz').textContent=$('sAz').value+'°'; $('vEl').textContent=$('sEl').value+'°'; $('vFr').textContent=(+$('sFr').value).toFixed(2); }
+  function labels(){ $('vAz').textContent=Math.round($('sAz').value)+'°'; $('vEl').textContent=Math.round($('sEl').value)+'°'; $('vFr').textContent=(+$('sFr').value).toFixed(2); }
 
   let upPending=false; function scheduleUpdate(){ if (upPending) return; upPending=true; requestAnimationFrame(()=>{ upPending=false; update(); }); }
 
@@ -627,15 +627,15 @@ const G = (function(){
 
   function setLegend(){ setHTML($('legend'),'<span><i class="t3-sw" style="background:var(--lx)"></i>$P_x$</span>');
     // the simplices have the colours of their vertices: a striped swatch
-    setHTML($('legendR'),'<span><i class="t3-sw" style="background:linear-gradient(135deg,var(--s1) 0 25%,var(--s2) 25% 50%,var(--s3) 50% 75%,var(--s4) 75%)"></i>$\\{\\xi\\colon(x,\\xi)\\in\\Phi(S)\\}$</span>'); }
+    setHTML($('legendR'),'<span><i class="t3-sw" style="background:linear-gradient(135deg,var(--s1) 0 25%,var(--s2) 25% 50%,var(--s3) 50% 75%,var(--s4) 75%)"></i>$B_J^*\\Delta_{J,\\varepsilon}$ with $K_{J,\\varepsilon}\\ni x$</span>'); }
 
   function setBody(key){ bodyKey=key; const B = key==='random'?randomRows():BODIES[key].B; S=G.setup(B); sel=null; setColours(); showSel();
     figRoot.querySelectorAll('button[data-body3]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.body3===key?'true':'false'));
     if (ok3){ VL.R=S.R; VR.R=Math.max(...S.B.map(nrm)); VL.dist=VL.R*4.1; VR.dist=VR.R*4.1; } }
 
   // ---------- tour ----------
-  let tourT=0, raf=0;
-  function stepTour(){ if(!touring) return; tourT+=1; let az=+$('sAz').value+0.6; if (az>180) az-=360; $('sAz').value=az.toFixed(1); $('sEl').value=(35*Math.sin(tourT/140)).toFixed(1); update(); raf=requestAnimationFrame(stepTour); }
+  let tourT=0, raf=0, tourAt=0, tourAz=0;
+  function stepTour(now){ if(!touring) return; const d=now&&tourAt?Math.min(now-tourAt,100)*0.02:0; tourAt=now||0; tourT+=d; tourAz+=0.6*d; if (tourAz>180) tourAz-=360; $('sAz').value=tourAz.toFixed(2); $('sEl').value=(35*Math.sin(tourT/140)).toFixed(2); update(); raf=requestAnimationFrame(stepTour); }
   function stopTour(){ if(!touring) return; touring=false; cancelAnimationFrame(raf); $('btTour').setAttribute('aria-pressed','false'); }
 
   // ---------- wiring ----------
@@ -643,7 +643,7 @@ const G = (function(){
   for (const id of ['sAz','sEl','sFr']) $(id).addEventListener('input',()=>{ stopTour(); scheduleUpdate(); });
   $('btRand').addEventListener('click',()=>{ stopTour(); let v; do { v=[(2*Math.random()-1)*S.R,(2*Math.random()-1)*S.R,(2*Math.random()-1)*S.R]; } while (S.B.some(b=>Math.abs(dot(b,v))>=0.99)); writeX(v); update(); });
   $('btView').addEventListener('click',()=>{ stopTour(); if (!ok3) return; for (const v of [VL,VR]){ v.theta=0.75; v.phi=1.12; v.dist=v.R*4.1; } render(); });
-  $('btTour').addEventListener('click',()=>{ if (touring){ stopTour(); return; } touring=true; $('btTour').setAttribute('aria-pressed','true'); if (+$('sFr').value<0.3) $('sFr').value=0.85; stepTour(); });
+  $('btTour').addEventListener('click',()=>{ if (touring){ stopTour(); return; } touring=true; $('btTour').setAttribute('aria-pressed','true'); if (+$('sFr').value<0.3) $('sFr').value=0.85; for (const id of ['sAz','sEl']) $(id).step='any'; tourAz=+$('sAz').value; tourT=140*Math.asin(Math.max(-1,Math.min(1,$('sEl').value/35))); stepTour(); });
   $('sEx').addEventListener('input',()=>{ explode=+$('sEx').value; if (!upPending){ upPending=true; requestAnimationFrame(()=>{ upPending=false; draw(); }); } });
   showB=$('chB').checked; $('chB').addEventListener('change',(e)=>{ showB=e.target.checked; draw(); });
   signs=$('chSigns').checked; $('chSigns').addEventListener('change',(e)=>{ signs=e.target.checked; draw(); });

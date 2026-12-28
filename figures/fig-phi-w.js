@@ -34,15 +34,15 @@ function css(name){ if (TOKENS[name]){ const v=getComputedStyle(document.body).g
 
 const style=document.createElement('style');
 style.textContent=`
-#fig-Phi-W .fw-box { max-width:940px; margin:0 auto; }
-#fig-Phi-W .fw-bar { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin:0 0 .5rem; font-size:.85em; color:var(--text-muted); }
+#fig-Phi-W .fw-box { max-width:1060px; margin:0 auto; position:relative; }
+#fig-Phi-W .fw-bar { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin:0; position:absolute; z-index:1; left:0; top:51px; width:458px; zoom:.92; font-size:.85em; color:var(--text-muted); }
 #fig-Phi-W .fw-bar button { font:inherit; padding:.15rem .55rem; border:1px solid var(--background-modifier-border); border-radius:4px; background:var(--background-primary); color:var(--text-normal); cursor:pointer; }
 #fig-Phi-W .fw-bar button.on { border-color:var(--interactive-accent, #2a78d6); box-shadow:inset 0 0 0 1px var(--interactive-accent, #2a78d6); }
-#fig-Phi-W .fw-J { display:inline-flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin-left:1rem; }
+#fig-Phi-W .fw-J { display:inline-flex; flex-wrap:wrap; gap:.35rem; align-items:center; margin-left:.8rem; }
 #fig-Phi-W .fw-J[hidden] { display:none; }
-#fig-Phi-W .fw-grid { position:relative; display:grid; grid-template-columns:1fr 64px 1fr; row-gap:64px; align-items:start; }
+#fig-Phi-W .fw-grid { position:relative; display:grid; grid-template-columns:422fr 48px 590fr; row-gap:34px; align-items:start; }
 #fig-Phi-W .fw-cell { box-sizing:border-box; background:var(--background-primary); border:1px solid var(--background-modifier-border); border-radius:4px; padding:.3rem .3rem .2rem; }
-#fig-Phi-W .fw-W { grid-column:1; grid-row:1; } #fig-Phi-W .fw-P { grid-column:3; grid-row:1; } #fig-Phi-W .fw-K { grid-column:3; grid-row:2; }
+#fig-Phi-W .fw-W { grid-column:1; grid-row:1 / 3; margin-top:117px; } #fig-Phi-W .fw-P { grid-column:3; grid-row:1; } #fig-Phi-W .fw-K { grid-column:3; grid-row:2; }
 #fig-Phi-W .fw-h { font-family:var(--font-interface, sans-serif); font-size:.8em; color:var(--text-muted); margin:0 0 .15rem .2rem; }
 #fig-Phi-W .fw-h i { font-family:"Times New Roman", Times, serif; font-size:1.15em; }
 #fig-Phi-W .fw-two { display:grid; grid-template-columns:1fr 1fr; gap:.2rem; }
@@ -103,9 +103,9 @@ function setJ(){ if (m===3) J=[...Jname].map(Number); XI=clampXI(XI);
   const part=J.length<m, s=part?'<sub><i>J</i></sub>':'', h=(c,t)=>{ c.querySelector('.fw-h').innerHTML=t; };
   h(cW, part?'<i>w</i> ∈ Ψ<sup>−1</sup>(<i>B<sub>J</sub></i>(<i>K</i>) × (ℝ<sup><i>J</i></sup>)*), |<i>w</i>| ≤ 1':'<i>w</i> ∈ Ψ<sup>−1</sup>(<i>B</i>(<i>K</i>) × <i>Q</i>°)');
   h(cP, part?'Ψ(<i>w</i>) = (<i>B<sub>J</sub></i>(<i>x</i>), <i>p</i>) ∈ <i>B<sub>J</sub></i>(<i>K</i>) × (ℝ<sup><i>J</i></sup>)*':'Ψ(<i>w</i>) = (<i>B</i>(<i>x</i>), <i>p</i>) ∈ <i>B</i>(<i>K</i>) × <i>Q</i>°');
-  h(cK, 'Φ(<i>w</i>) = (<i>x</i>, <i>B</i>'+s+'*(<i>p</i>)) ∈ <i>K</i> × <i>K</i>°');
-  sP.setAttribute('aria-description', J.length===2?'Left: the square with the set B_J(K) and the point B_J(x). Right: the square of the points p with |p_i| + |p_j| at most 1, and the point p.':PDESC);
-  sP.style.cursor=J.length===3?'grab':'default';
+  h(cK, 'Φ(<i>w</i>) = (<i>x</i>, <i>ξ</i>) ∈ <i>K</i> × <i>K</i>°, <i>ξ</i> = <i>B</i>'+s+'*(<i>p</i>)');
+  sP.setAttribute('aria-description', m===2?'Left: the square with the set B_J(K) and the point B_J(x). Right: the square of the points p with |p_i| + |p_j| at most 1, and the point p.':PDESC);
+  sP.style.cursor=m===3?'grab':'default';
   box.querySelector('.fw-J').hidden=m===2;
   for (const b of box.querySelectorAll('[data-j]')){ const on=b.dataset.j===Jname; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); } }
 function setBody(name){ B=BODIES[name](); m=B.length; Kv=vertsK();
@@ -116,7 +116,7 @@ function setBody(name){ B=BODIES[name](); m=B.length; Kv=vertsK();
   X=[0.35*Kv[0][0]+0.15*Kv[1][0],0.35*Kv[0][1]+0.15*Kv[1][1]];
   XI=[0.12*(B[0][0]+B[1][0]),0.12*(B[0][1]+B[1][1])]; u=0.15;
   if (m===2) J=[0,1];
-  if (m===3) faceKer();
+  if (m===3){ J=[0,1,2]; faceKer(); }
   setJ();
   for (const b of box.querySelectorAll('[data-b]')) b.classList.toggle('on', b.dataset.b===name); }
 // turn the octahedron so that ker B* is parallel to the screen, so that the fiber segment is seen at full length; among such views,
@@ -155,8 +155,8 @@ let FIB, KNOB=null, SEG=null;
 // ---------- B(K) x Q polar: for m = 3 the cube and the octahedron in 3D, for m = 2 the square and the diamond ----------
 // the cube and the octahedron start from different views (the octahedron with ker B* parallel to the screen, which would show
 // B(K), orthogonal to ker B*, edge-on), and are rotated together
-let yaw=-0.55, pitch=0.42, yawC=-0.55, pitchC=0.42;
-function rot(v,cube){ const Y=cube?yawC:yaw, Pt=cube?pitchC:pitch, cy=Math.cos(Y), sy=Math.sin(Y), cp=Math.cos(Pt), sp=Math.sin(Pt);
+let yaw=-0.55, pitch=0.42, yawC=-0.55, pitchC=0.42, yawJ=-0.6, pitchJ=0.55;
+function rot(v,cube){ const pl=J.length<m, Y=pl?yawJ:cube?yawC:yaw, Pt=pl?pitchJ:cube?pitchC:pitch, cy=Math.cos(Y), sy=Math.sin(Y), cp=Math.cos(Pt), sp=Math.sin(Pt);
   const x1=cy*v[0]-sy*v[1], y1=sy*v[0]+cy*v[1]; return [x1, cp*y1-sp*v[2], sp*y1+cp*v[2]]; }
 // the end "^J)^*" of a label
 function supJ(){ const g=document.createElementNS(NS,'tspan'); const a=el('tspan',{dy:-6},g); a.textContent='J'; a.style.fontStyle='italic'; a.style.fontFamily='"Times New Roman", Times, serif'; a.style.fontSize='0.85em';
@@ -168,7 +168,7 @@ function drawP(fg,muted,rule,card,surf,pal,t){
   el('line',{x1:365,y1:10,x2:365,y2:320,stroke:rule},sP);
   const line=(P,a,b,attrs)=>{ const p=P(a), q=P(b); el('line',Object.assign({x1:p[0],y1:p[1],x2:q[0],y2:q[1]},attrs),sP); };
   const xq=B.map(b=>dot(b,X));
-  if (J.length===2){
+  if (m===2){
     // left: the square [-1,1]^J, the set B_J(K) with its edges in the colours of the facets of K, and B_J(x)
     const PC=(v)=>[182+110*v[0], 165-110*v[1]], part=m>2, BJ=(y)=>J.map(j=>dot(B[j],y));
     if (part) el('path',{d:[[-1,-1],[1,-1],[1,1],[-1,1]].map((v,i)=>{ const q=PC(v); return (i?'L':'M')+q[0]+' '+q[1]; }).join(' ')+' Z',fill:'none',stroke:muted,'stroke-width':1,'stroke-dasharray':'3 3'},sP);
@@ -189,26 +189,29 @@ function drawP(fg,muted,rule,card,surf,pal,t){
   const V=(c,S,cube)=>(v)=>{ const r=rot(v,cube); return [c+S*r[0], 172-S*r[2]]; };
   const E=[[1,0,0],[0,1,0],[0,0,1]];
   // left: the cube Q, its axes in the colours of j, the section B(K) and B(x)
-  const PC=V(182,88,true);
+  const part=J.length<m, inJ=(v)=>v.map((c,j)=>J.includes(j)?c:0), PC=V(182,part?80:88,true);
+  if (part) el('path',{d:[[-1,-1],[1,-1],[1,1],[-1,1]].map((c,i)=>{ const v=[0,0,0]; v[J[0]]=c[0]; v[J[1]]=c[1]; const q=PC(v); return (i?'L':'M')+q[0]+' '+q[1]; }).join(' ')+' Z',fill:muted,'fill-opacity':0.1,stroke:muted,'stroke-width':1},sP);
   for (let j=0;j<3;j++){ const a=E[j].map(v=>-1.35*v), b=E[j].map(v=>1.35*v); line(PC,a,b,{stroke:pal[j],'stroke-width':1,'stroke-opacity':0.7}); }
   for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1]){ const v=[sx,sy,sz];
     for (let j=0;j<3;j++) if (v[j]<0){ const w=v.slice(); w[j]=1; line(PC,v,w,{stroke:muted,'stroke-width':1,'stroke-dasharray':'3 3'}); } }
-  const BK=Kv.map(p=>B.map(b=>dot(b,p)));
+  const BK=Kv.map(p=>inJ(B.map(b=>dot(b,p)))); if (part){ const F=Kv.map(p=>PC(B.map(b=>dot(b,p)))); el('path',{d:F.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join(' ')+' Z',fill:muted,'fill-opacity':0.08,stroke:'none'},sP); F.forEach((q,i)=>{ const r=F[(i+1)%F.length]; el('line',{x1:q[0],y1:q[1],x2:r[0],y2:r[1],stroke:pal[facet(Kv[i],Kv[(i+1)%Kv.length])],'stroke-width':1.5,'stroke-opacity':0.4},sP); }); }
   el('path',{d:BK.map((v,i)=>{ const q=PC(v); return (i?'L':'M')+q[0]+' '+q[1]; }).join(' ')+' Z',fill:card,'fill-opacity':0.75,stroke:'none'},sP);
   for (let i=0;i<BK.length;i++){ const a=BK[i], b=BK[(i+1)%BK.length], mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
-    let j=0; for (let k=1;k<3;k++) if (Math.abs(mid[k])>Math.abs(mid[j])) j=k; line(PC,a,b,{stroke:pal[j],'stroke-width':2.5}); }
-  { const q=PC(xq); el('circle',{cx:q[0],cy:q[1],r:7,fill:fg,stroke:surf,'stroke-width':2},sP); label(sP,q[0]+11,q[1]-9,[['B',1],['(',0],['x',1],[')',0]],20,'start'); }
+    const j=facet(Kv[i],Kv[(i+1)%Kv.length]); line(PC,a,b,{stroke:pal[j],'stroke-width':2.5}); }
+  { const q=PC(inJ(xq)); el('circle',{cx:q[0],cy:q[1],r:7,fill:fg,stroke:surf,'stroke-width':2},sP); label(sP,q[0]+11,q[1]-9,part?[['B',1],['J',2],['(',0],['x',1],[')',0]]:[['B',1],['(',0],['x',1],[')',0]],20,'start'); }
   { const q=PC([1,1,1]); label(sP,q[0]+6,q[1]-4,[['Q',1]],20,'start'); }
   // right: the octahedron Q polar, the line ker B* (dashed), the fiber segment through p, and p
   const PO=V(548,138);
+  if (part) el('path',{d:[[1,0],[0,1],[-1,0],[0,-1]].map((c,i)=>{ const v=[0,0,0]; v[J[0]]=c[0]; v[J[1]]=c[1]; const q=PO(v); return (i?'L':'M')+q[0]+' '+q[1]; }).join(' ')+' Z',fill:muted,'fill-opacity':0.2,stroke:fg,'stroke-width':1.5},sP);
   for (let j=0;j<3;j++){ const a=E[j].map(v=>-1.3*v), b=E[j].map(v=>1.3*v); line(PO,a,b,{stroke:pal[j],'stroke-width':1,'stroke-opacity':0.7}); }
   for (let i=0;i<3;i++) for (let j=i+1;j<3;j++) for (const si of [-1,1]) for (const sj of [-1,1]){ const a=[0,0,0], b=[0,0,0]; a[i]=si; b[j]=sj; line(PO,a,b,{stroke:muted,'stroke-width':1}); }
   for (let j=0;j<3;j++) for (const e of [1,-1]){ const v=[0,0,0]; v[j]=e; const q=PO(v); el('circle',{cx:q[0],cy:q[1],r:5,fill:pal[j]},sP); }
-  { const n=FIB.n, a=n.map(v=>-1.4*v), b=n.map(v=>1.4*v); line(PO,a,b,{stroke:muted,'stroke-width':1,'stroke-dasharray':'5 4'}); const q=PO(b); label(sP,q[0]+6,q[1]+5,[['ker ',0],['B',1],['*',0]],17,'start',muted); }
+  if (!part){ const n=FIB.n, a=n.map(v=>-1.4*v), b=n.map(v=>1.4*v); line(PO,a,b,{stroke:muted,'stroke-width':1,'stroke-dasharray':'5 4'}); const q=PO(b); label(sP,q[0]+6,q[1]+5,[['ker ',0],['B',1],['*',0]],17,'start',muted); }
   const T=(z)=>FIB.t0.map((v,j)=>v+z*FIB.n[j]);
-  SEG=[PO(T(FIB.s0)),PO(T(FIB.s1))];
-  line(PO,T(FIB.s0),T(FIB.s1),{stroke:fg,'stroke-width':4,'stroke-linecap':'round'});
+  if (!part) SEG=[PO(T(FIB.s0)),PO(T(FIB.s1))];
+  if (!part) line(PO,T(FIB.s0),T(FIB.s1),{stroke:fg,'stroke-width':4,'stroke-linecap':'round'});
   { const q=PO(t); KNOB=q; el('circle',{cx:q[0],cy:q[1],r:8,fill:fg,stroke:surf,'stroke-width':2},sP); label(sP,q[0]-11,q[1]+22,[['p',1]],20,'end'); }
+  if (part){ label(sP,182,323,[['B',1],['J',2],['(',0],['K',1],[')',0]],20,'middle'); label(sP,548,323,[['Q',1],['° ∩ (ℝ',0]],18,'middle').appendChild(supJ()); }
   { const q=PO([0,0,1]); label(sP,q[0]+10,q[1]-2,[['Q',1],['°',0]],20,'start'); }
 }
 
@@ -252,7 +255,7 @@ function draw(){
   { let p=[0,0]; for (let j=0;j<m;j++){ const q=[p[0]+t[j]*B[j][0],p[1]+t[j]*B[j][1]], a=PR(p), b=PR(q);
       if (Math.hypot(b[0]-a[0],b[1]-a[1])>1) arrow(sR,a,b,pal[j],3.5,11);
       p=q; } }
-  const xr=PR(XI); el('circle',{cx:xr[0],cy:xr[1],r:9,fill:fg,stroke:surf,'stroke-width':2},sR); label(sR,xr[0]+14,xr[1]-10,J.length<m?[['B',1],['J',2],['*(',0],['p',1],[')',0]]:[['B',1],['*(',0],['p',1],[')',0]],22,'start');
+  const xr=PR(XI); el('circle',{cx:xr[0],cy:xr[1],r:9,fill:fg,stroke:surf,'stroke-width':2},sR); label(sR,xr[0]+14,xr[1]-10,[['ξ',1]],22,'start');
   drawP(fg,muted,rule,card,surf,pal,t);
   // the planes of w_1, ..., w_m
   sM.replaceChildren();
@@ -288,11 +291,11 @@ drag(sR,360,360,(p)=>{ XI=clampXI([(p[0]-180)/SR,(180-p[1])/SR]); });
     u=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l2)); };
   sP.addEventListener('pointerdown',(ev)=>{ ev.preventDefault(); sP.setPointerCapture(ev.pointerId); const p=svgPt(sP,ev,730,330);
     if (KNOB && SEG && Math.hypot(p[0]-KNOB[0],p[1]-KNOB[1])<24){ mode='fiber'; along(p); schedule(); }
-    else if (J.length===3){ mode='rot'; p0=[ev.clientX,ev.clientY]; } });
+    else if (m===3){ mode='rot'; p0=[ev.clientX,ev.clientY]; } });
   sP.addEventListener('pointermove',(ev)=>{ if (!mode) return; ev.preventDefault();
     if (mode==='fiber') along(svgPt(sP,ev,730,330));
-    else { const dx=(ev.clientX-p0[0])*0.01, dy=(ev.clientY-p0[1])*0.01; yaw+=dx; yawC+=dx;
-      pitch=Math.max(-1.4,Math.min(1.4,pitch+dy)); pitchC=Math.max(-1.4,Math.min(1.4,pitchC+dy)); p0=[ev.clientX,ev.clientY]; }
+    else { const dx=(ev.clientX-p0[0])*0.01, dy=(ev.clientY-p0[1])*0.01; yaw+=dx; yawC+=dx; yawJ+=dx;
+      pitch=Math.max(-1.4,Math.min(1.4,pitch+dy)); pitchC=Math.max(-1.4,Math.min(1.4,pitchC+dy)); pitchJ=Math.max(-1.4,Math.min(1.4,pitchJ+dy)); p0=[ev.clientX,ev.clientY]; }
     schedule(); });
   sP.addEventListener('pointerup',()=>{ mode=null; }); sP.addEventListener('pointercancel',()=>{ mode=null; });
   sP.style.touchAction='none'; }
