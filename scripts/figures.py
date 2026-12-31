@@ -23,7 +23,7 @@ FIGURES = {
                       '#fig-fibers-3d { max-width: 720px; }'),
     'fig-limit-translates': ('the-limit', [], '', '#fig-limit-translates svg { width: 440px; }'),
 }
-IMAGES = ['fibers-par.png', 'fibers-hex.png', 'fibers-hex-limit.png']
+IMAGES = ['fibers-par.png', 'fibers-hex.png', 'fibers-hex-limit.png', 'fibers-oct.png', 'fibers-oct-limit.png']
 
 # changes to the scripts of the note for the slides: (script, text in the note, text on the slides)
 EDITS = [
@@ -56,7 +56,7 @@ window.MathJax = {
 Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
 // the keys go to the slides, also after a click in the figure
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
-for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+for (const n of ['click', 'change']) addEventListener(n, () => { const e = document.activeElement; if (e && !(n === 'click' && e.tagName === 'SELECT')) e.blur(); });
 </script>
 <script src="note.js"></script>
 %(script)s<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>

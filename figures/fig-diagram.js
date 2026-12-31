@@ -1,9 +1,9 @@
 // The commutative diagram of Phi_k (n = 2), in #fig-diagram. Uses fiberGeometry() of fig-fibers-k.js; b_j is alpha_j.
 //     Omega_k   -- g o A -->   B_2k^m
-//        | Phi_k                  | (Re h, t)
+//        | Phi_k                  | (Re h, t_k)
 //     K x K polar  <-- A^{-1} x A* --  A(K) x Q polar
 // The last value of k is infinity. If z_k in Omega_k and Phi_k(z_k) -> (x,xi), then, for xi outside the segments [0,eps_j b_j], Im z_k tends to a
-// vertex y of {y : x+iy in closure of Omega}, and t(g(A z_k)) to a point t with t_j = 0 unless |<b_j,y>| = lambda(<b_j,x>). There t is not a
+// vertex y of {y : x+iy in closure of Omega}, and t_k(g(A z_k)) to a point t with t_j = 0 unless |<b_j,y>| = lambda(<b_j,x>). There t is not a
 // function of y: xi = A* t is dragged in the triangles conv{0, eps_i b_i, eps_l b_l}, one for each vertex, and y is the vertex of its triangle.
 // When k is changed, the two largest |t_j| are kept, and y moves.
 // Drag x or y; drag the cube or the octahedron to rotate. The index j has the same colour in all panels.
@@ -28,7 +28,7 @@ root.innerHTML=`<div class="bar"><i>K</i>: <button data-b="par">parallelogram</b
 <div class="cell"><div class="h"><i>z</i> = <i>x</i> + <i>iy</i> ∈ Ω<sub><i>k</i></sub></div><div class="two">${T}${T}</div></div>
 <div class="cell"><div class="h"><i>w</i> = <i>g</i>(<i>Az</i>) ∈ 𝔹<sub>2<i>k</i></sub><sup><i>m</i></sup></div><svg viewBox="0 0 720 360"></svg></div>
 <div class="cell"><div class="h">Φ<sub><i>k</i></sub>(<i>z</i>) = (<i>x</i>, <i>A</i>*<i>t</i>) ∈ <i>K</i> × <i>K</i>°</div><div class="two">${T}${T}</div></div>
-<div class="cell"><div class="h">(Re <i>h</i>(<i>w</i>), <i>t</i>(<i>w</i>)) = (<i>Ax</i>, <i>t</i>) ∈ <i>A</i>(<i>K</i>) × <i>Q</i>°</div><div class="two">${U}${U}</div></div>
+<div class="cell"><div class="h">(Re <i>h</i>(<i>w</i>), <i>t<sub>k</sub></i>(<i>w</i>)) = (<i>Ax</i>, <i>t</i>) ∈ <i>A</i>(<i>K</i>) × <i>Q</i>°</div><div class="two">${U}${U}</div></div>
 <svg class="arrows" aria-hidden="true"></svg></div>`;
 const [sX,sY,sW,sK,sP,sQ,sO,sA]=root.querySelectorAll('svg'), inp=root.querySelector('input'), out=root.querySelector('output'), cells=[...root.querySelectorAll('.cell')], grid=root.querySelector('.grid'), heads=[...root.querySelectorAll('.h')], HEADS=heads.map(h=>h.innerHTML);
 const LIMIT=['<i>z</i> = <i>x</i> + <i>iy</i> ∈ <span style="text-decoration:overline">Ω</span>','<i>w</i> = <i>g</i>(<i>Az</i>)','(<i>x</i>, <i>A</i>*<i>t</i>) ∈ <i>K</i> × <i>K</i>°','(<i>Ax</i>, <i>t</i>) ∈ <i>A</i>(<i>K</i>) × <i>Q</i>°'];
@@ -113,7 +113,7 @@ function arrows(col,fg){ sA.replaceChildren(); const g=grid.getBoundingClientRec
   let y=mid(a.t,a.b); arrow(sA,[a.r+7,y],[b.l-7,y],col,1.6,11); name(mid(a.r,b.l),y-10,[['g',1],[' ∘ ',0],['A',1]],'middle');
   y=mid(c.t,c.b); arrow(sA,[d.l-7,y],[c.r+7,y],col,1.6,11); name(mid(c.r,d.l),y-10,[['A',1],['⁻¹ × ',0],['A',1],['*',0]],'middle');
   let x=mid(a.l,a.r); arrow(sA,[x,a.b+5],[x,c.t-5],col,1.6,11); name(x+12,mid(a.b,c.t)+6,[...(k===Infinity?[['lim ',0]]:[]),['Φ',0],['ₖ',1]],'start');
-  x=mid(b.l,b.r); arrow(sA,[x,b.b+5],[x,d.t-5],col,1.6,11); name(x+12,mid(b.b,d.t)+6,[['(Re ',0],['h',1],[k===Infinity?', lim ':', ',0],['t',1],[')',0]],'start'); }
+  x=mid(b.l,b.r); arrow(sA,[x,b.b+5],[x,d.t-5],col,1.6,11); name(x+12,mid(b.b,d.t)+6,[['(Re ',0],['h',1],[k===Infinity?', lim ':', ',0],['tₖ',1],[')',0]],'start'); }
 let moved=false, queued=false;
 const run=(x)=>{ moved=moved||x; if (queued) return; queued=true; requestAnimationFrame(()=>{ queued=false; if (moved) compute(); moved=false; draw(); }); };
 function drag(s,start,move){ let on=false; const at=(ev)=>{ const b=s.getBoundingClientRect(); return [(ev.clientX-b.left)*360/b.width,(ev.clientY-b.top)*360/b.height]; };

@@ -9,7 +9,7 @@ const G=fiberGeometry(), {css,styles,onTheme}=G, W=300, H=310, r3=Math.sqrt(3)/2
 styles('fig-fibers-3d');
 const BODIES={cube:[[1,0,0],[0,1,0],[0,0,1]],oct:[[1,1,1],[1,-1,1],[1,1,-1],[1,-1,-1]].map(b=>b.map(z=>z/2)),prism:[[1,0,0],[0.5,r3,0],[-0.5,r3,0],[0,0,1]],
   cubo:[[1,0,0],[0,1,0],[0,0,1],[0.5,0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,-0.5],[0.5,-0.5,-0.5]],rhombic:[[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]]};
-root.innerHTML='<div class="sm-bar">K:<button data-b="cube">cube</button><button data-b="oct">octahedron</button><button data-b="prism">hexagonal prism</button><button data-b="cubo">cuboctahedron</button><button data-b="rhombic">rhombic dodecahedron</button>'+'</div><div class="sm-row"><canvas role="img" aria-label="K, the point x, and the set of y with x+iy in the closure of Omega"></canvas><canvas role="img" aria-label="K polar and the simplices"></canvas></div>';
+root.innerHTML='<div class="sm-bar">'+G.menu([['cube','cube'],['oct','octahedron'],['prism','hexagonal prism'],['cubo','cuboctahedron'],['rhombic','rhombic dodecahedron']])+'</div><div class="sm-row"><canvas role="img" aria-label="K, the point x, and the set of y with x+iy in the closure of Omega"></canvas><canvas role="img" aria-label="K polar and the simplices"></canvas></div>';
 const [cL,cR]=root.querySelectorAll('canvas');
 for (const c of [cL,cR]) c.style.cssText=`box-sizing:border-box;width:100%;aspect-ratio:${W}/${H};display:block;border:1px solid var(--background-modifier-border);border-radius:4px;background:var(--background-primary);touch-action:none;cursor:grab`;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], times=(t,a)=>[t*a[0],t*a[1],t*a[2]], neg=(a)=>[-a[0],-a[1],-a[2]], mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
@@ -23,7 +23,7 @@ function polytope(w){ const out=[], m=B.length;
 // the pairs of points on which two of the functions in F are maximal
 function edges(V,F,w){ const out=[], on=V.map(v=>F.map((f,i)=>Math.abs(dot(f,v)-w[i])<1e-6)); for (let i=0;i<V.length;i++) for (let j=0;j<i;j++) if (dist(V[i],V[j])>1e-6&&F.filter((_,q)=>on[i][q]&&on[j][q]).length>1) out.push([V[i],V[j]]); return out; }
 const both=(b)=>b.concat(b.map(neg));
-function setBody(n){ B=BODIES[n]; for (const b of root.querySelectorAll('[data-b]')) b.classList.toggle('on',b.dataset.b===n);
+function setBody(n){ B=BODIES[n]; root.querySelector('select').value=n;
   const V=[]; for (const v of polytope(B.map(()=>1))) if (!V.some(u=>dist(u,v)<1e-6)) V.push(v);
   corners=[]; for (const v of V) if (!corners.some(u=>dist(u.v,v)<1e-6)){ const c=corners.length/2; corners.push({v,c},{v:neg(v),c}); } // antipodal vertices have the same colour
   Kedges=edges(V,both(B),both(B).map(()=>1)); Pedges=edges(both(B),V,V.map(()=>1)); SL=128/Math.max(...V.map(norm)); SR=118/Math.max(...B.map(norm));
@@ -80,7 +80,7 @@ for (const c of [cL,cR]){ const at=(ev)=>{ const b=c.getBoundingClientRect(); re
     // x moves in the plane parallel to the screen
     const y=[0,1,2].map(i=>X[i]+(dx*A[i]-dy*A[3+i])/SL), s=Math.max(1,Math.max(...B.map(b=>Math.abs(dot(b,y))))/0.96); X=times(1/s,y); run(true); });
   for (const n of ['pointerup','pointercancel']) c.addEventListener(n,()=>{ last=null; }); }
-for (const b of root.querySelectorAll('[data-b]')) b.addEventListener('click',()=>{ setBody(b.dataset.b); run(true); });
+root.querySelector('select').addEventListener('change',(ev)=>{ setBody(ev.target.value); run(true); });
 setBody('prism');
 // nothing is computed before the figure is near the screen
 new IntersectionObserver((es,o)=>{ if (es.some(e=>e.isIntersecting)){ o.disconnect(); run(true); onTheme(()=>run(false)); } },{rootMargin:'300px'}).observe(root);

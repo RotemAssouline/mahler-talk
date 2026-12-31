@@ -21,7 +21,7 @@ window.MathJax = {
 Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
 // the keys go to the slides, also after a click in the figure
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
-for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+for (const n of ['click', 'change']) addEventListener(n, () => { const e = document.activeElement; if (e && !(n === 'click' && e.tagName === 'SELECT')) e.blur(); });
 </script>
 <script src="note.js"></script>
 <script src="fig-phi-k.js"></script>

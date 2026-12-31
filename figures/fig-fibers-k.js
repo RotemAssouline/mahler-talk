@@ -15,11 +15,11 @@ G.dot=dot;
 G.polygon=(w)=>{ const B=G.B, out=[]; for (let i=0;i<B.length;i++) for (let j=i+1;j<B.length;j++){ const [a,b]=B[i],[c,d]=B[j], D=a*d-b*c;
     for (const s of [1,-1]) for (const t of [1,-1]){ const p=s*w[i], q=t*w[j], Y=[(d*p-b*q)/D,(a*q-c*p)/D]; Y.J=[i,j]; Y.e=[s,t]; if (B.every((v,l)=>l===i||l===j||Math.abs(dot(v,Y))<=w[l]+1e-9)) out.push(Y); } }
   return out.sort(byAngle); };
-G.setBody=(n)=>{ G.B=n==='par'?[[1,0],[0.4,0.9]]:[[1,0],[0.5,r3],[-0.5,r3]]; const B=G.B;
+G.setBody=(n)=>{ G.B=n==='par'?[[1,0],[0.4,0.9]]:n==='oct'?[0,1,2,3].map(j=>[Math.cos(j*PI/4),Math.sin(j*PI/4)]):[[1,0],[0.5,r3],[-0.5,r3]]; const B=G.B;
   G.Kv=G.polygon(B.map(()=>1)); G.Kp=B.concat(B.map(b=>[-b[0],-b[1]])).sort(byAngle); G.top=G.Kv.reduce((p,q)=>q[0]+q[1]>p[0]+p[1]?q:p);
   const cuts=B.map(b=>(angle(b)+PI/2+2*PI)%PI).sort((a,b)=>a-b); cuts.push(cuts[0]+PI); // the directions of the lines <b_j,y> = 0
   G.sectors=B.map((_,i)=>{ const m=(cuts[i]+cuts[i+1])/2; return {a0:cuts[i],a1:cuts[i+1],eps:B.map(b=>Math.sign(dot(b,[Math.cos(m),Math.sin(m)])))}; });
-  G.pairs=B.length===2?[[0,1]]:[[0,1],[1,2],[0,2]];
+  G.pairs=[]; for (let l=1;l<B.length;l++) for (let i=0;i<l;i++) G.pairs.push([i,l]);
   G.corners=[]; for (const v of G.Kv) if (!G.corners.some(u=>Math.hypot(u.v[0]-v[0],u.v[1]-v[1])<1e-6)){ const c=G.corners.length/2; G.corners.push({v,c},{v:[-v[0],-v[1]],c}); } };
 G.lambda=(t)=>{ const a=PI*(1-Math.abs(t))/2; return F(Math.cos(a),Math.sin(a))[1]; };
 G.column=(t)=>{ t=Math.min(Math.abs(t),1-1e-6); const L=G.lambda(t), H=(n)=>L*(1-(1-n/NT)*(1-n/NT)); let lo=0, hi=1;
@@ -38,14 +38,15 @@ G.node=(d,r,eps)=>{ const y=[r*d[0],r*d[1]], xi=[0,0], U=[]; G.B.forEach((b,j)=>
 G.directions=({a0,a1},vertices,uniform,fine)=>{ const as=[]; for (let n=0;n<=uniform;n++) as.push(a0+(a1-a0)*n/uniform);
   for (const v of vertices) for (const m of [0,2*PI]){ const a=angle(v)+m; if (a<=a0||a>=a1) continue; as.push(a); for (let n=0;n<fine;n++) for (const s of [1,-1]){ const b=a+s*0.2*Math.pow(0.4,n); if (b>a0&&b<a1) as.push(b); } }
   return as.sort((a,b)=>a-b); };
-const GREY=3;
+const GREY=4;
 G.colour=([i,l],product)=>G.corners.find(({v})=>Math.abs(Math.abs(dot(G.B[i],v))-1)<1e-6&&Math.abs(dot(G.B[l],v)-product*dot(G.B[i],v))<1e-6)?.c??GREY;
 G.topPair=(U)=>G.pairs.findIndex(([i,l])=>U.every((u,j)=>j===i||j===l||(u<=U[i]&&u<=U[l])));
 G.triangle=(v)=>v.J.map((j,n)=>[v.e[n]*G.B[j][0],v.e[n]*G.B[j][1]]);
 G.palette=()=>['--s1','--s2','--s3','--s4','--s5','--s6'].map(M.css);
-G.bar=(root,extra)=>{ root.innerHTML='<div class="sm-bar">K:<button data-b="par">parallelogram</button><button data-b="hex">hexagon</button>'+M.slider(5)+(extra||'')+'</div>';
+G.menu=(L)=>'<label><i>K</i> <select style="font:inherit;padding:.15rem .3rem;border:1px solid var(--background-modifier-border);border-radius:4px;background:var(--background-primary);color:var(--text-normal);cursor:pointer" aria-label="K">'+L.map(([n,s])=>`<option value="${n}">${s}</option>`).join('')+'</select></label>';
+G.bar=(root,extra)=>{ root.innerHTML='<div class="sm-bar" style="column-gap:1.2rem">'+G.menu([['par','parallelogram'],['hex','hexagon'],['oct','octagon']])+M.slider(5)+(extra||'')+'</div>';
   const inp=root.querySelector('input[type=range]'), out=root.querySelector('output'); inp.max=KS.length-1; inp.value=5; out.style.minWidth='2.2em';
-  return {inp,k:()=>{ const k=KS[+inp.value]; out.textContent='= '+(k===Infinity?'∞':k); return k; },mark:(n)=>{ for (const b of root.querySelectorAll('[data-b]')) b.classList.toggle('on',b.dataset.b===n); }}; };
+  return {inp,k:()=>{ const k=KS[+inp.value]; out.textContent='= '+(k===Infinity?'∞':k); return k; },mark:(n)=>{ root.querySelector('select').value=n; }}; };
 return G; }
 
 function figFibersK(){
@@ -53,7 +54,7 @@ function figFibersK(){
 // With the box checked, the left panel shows K, shaded by the part of K polar that is covered over each point (scripts/fibers_data.py).
 const root=document.getElementById('fig-fibers-k'); if (!root) return;
 const G=fiberGeometry(), {css,el,SUBSCRIPT,label,styles,drag,onTheme,dpath,dot}=G;
-const AVERAGE={par:[0.188, 0.378, 0.492, 0.567, 0.661, 0.717, 0.784, 0.822, 0.865, 0.889, 0.914, 0.927, 1.0], hex:[0.123, 0.322, 0.448, 0.528, 0.625, 0.682, 0.748, 0.784, 0.825, 0.847, 0.87, 0.883, 0.937]};
+const AVERAGE={par:[0.188, 0.378, 0.492, 0.567, 0.661, 0.717, 0.784, 0.822, 0.865, 0.889, 0.914, 0.927, 1.0], hex:[0.123, 0.322, 0.448, 0.528, 0.625, 0.682, 0.748, 0.784, 0.825, 0.847, 0.87, 0.883, 0.937], oct:[0.087, 0.265, 0.397, 0.488, 0.6, 0.664, 0.735, 0.775, 0.816, 0.839, 0.862, 0.874, 0.922]};
 styles('fig-fibers-k');
 const bar=G.bar(root,'<label><input type="checkbox"> covered fraction</label>');
 root.insertAdjacentHTML('beforeend','<div class="sm-row"><svg viewBox="0 0 360 360" role="img" aria-label="K, the point x, and the fiber of Omega_k over x"></svg><svg viewBox="0 0 360 360" role="img" aria-label="K polar and the fiber of the image of Phi_k over x"></svg></div><div class="fk-scale"></div>');
@@ -110,7 +111,7 @@ function drawCoverage(fg){ const i=+bar.inp.value, defs=el('defs',{},sL), limit=
   el('rect',{width:360,height:360,fill:fg,'fill-opacity':SHADE,mask:'url(#fk-mask)'},el('g',{'clip-path':'url(#fk-clip)'},sL));
   scale.innerHTML=`0 <span style="display:inline-block;width:6em;height:.8em;vertical-align:-.05em;border:1px solid var(--background-modifier-border);background:linear-gradient(to right,transparent,color-mix(in srgb,${fg} ${100*SHADE}%,transparent))"></span> 1<span style="margin-left:2em">at <i>x</i>: ${(covered()/shoelace(G.Kp)).toFixed(2)}</span><span style="margin-left:2em">average over <i>K</i>: ${AVERAGE[name][i].toFixed(2)}</span>`; }
 function draw(){
-  const fg=css('--text-normal'), rule=css('--background-modifier-border'), surf=css('--background-primary'), pal=[...G.palette().slice(0,3),'#8a919c'], limit=k===Infinity, shaded=box.checked;
+  const fg=css('--text-normal'), rule=css('--background-modifier-border'), surf=css('--background-primary'), pal=[...G.palette().slice(0,4),'#8a919c'], limit=k===Infinity, shaded=box.checked;
   const fine={fill:'none',stroke:fg,'stroke-width':0.6,'stroke-opacity':0.75}, thick={fill:'none',stroke:fg,'stroke-width':1.5}, dashed={fill:'none',stroke:fg,'stroke-width':1,'stroke-dasharray':'4 3'};
   scale.style.display=shaded?'':'none';
   for (const s of [sL,sR]){ s.replaceChildren(); el('line',{x1:0,y1:180,x2:360,y2:180,stroke:rule},s); el('line',{x1:180,y1:0,x2:180,y2:360,stroke:rule},s); }
@@ -137,6 +138,6 @@ let moved=false, queued=false;
 const run=(x)=>{ moved=moved||x; if (queued) return; queued=true; requestAnimationFrame(()=>{ queued=false; if (moved) columns(); moved=false; build(); draw(); }); };
 drag(sL,(p)=>{ const y=[(p[0]-180)/SL,(180-p[1])/SL], s=Math.max(1,Math.max(...G.B.map(b=>Math.abs(dot(b,y))))/0.97); X=[y[0]/s,y[1]/s]; run(true); });
 bar.inp.addEventListener('input',()=>run(false)); box.addEventListener('change',()=>run(false));
-for (const b of root.querySelectorAll('[data-b]')) b.addEventListener('click',()=>{ setBody(b.dataset.b); run(true); });
+root.querySelector('select').addEventListener('change',(ev)=>{ setBody(ev.target.value); run(true); });
 setBody('hex'); columns(); build(); draw(); onTheme(draw);
 }
