@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
 
 <!-- House style of the n-body-splitting deck. The formulas come from the note (Dropbox/Mathematics/Mahler OAI);
-     each slide carries a comment naming the page and the figure. The figures are in figures/, made by scripts/figures.py. -->
+     the slides follow the page the-limit.html, and each carries a comment naming its place there. The figures are in figures/, made by scripts/figures.py. -->
 <style>
   :root { --accent: #1a4f8b; --muted: #6b6b6b; --ph-border: #d98b00; --ph-bg: #fff6e5; }
   .reveal { font-family: 'Alegreya Sans', sans-serif; font-size: 34px; color: #222; }
@@ -61,6 +61,12 @@
   .frame { width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); margin: 0 auto; overflow: hidden; }
   .reveal .frame iframe { width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); max-width: none; max-height: none; margin: 0;
                           border: 0; display: block; transform: scale(var(--s)); transform-origin: 0 0; }
+
+  .reveal .defs ul { margin: 0.3em 0 0.3em 1.1em; }
+  .reveal .defs li { margin: 0.25em 0; line-height: 1.25; }
+  .reveal .statement { border-left: 5px solid var(--accent); background: #f3f6fa; padding: 0.35em 0.9em; margin: 0.5em 0; }
+  .reveal .statement b { color: var(--accent); font-weight: 700; }
+  .reveal img.diagram { display: block; margin: 0.5em auto; max-height: none; max-width: none; }
 </style>
 </head>
 
@@ -78,109 +84,224 @@
   <p>January 2027</p>
 </section>
 
-<!-- the-cube.html, Figure 1 -->
+<!-- Introduction, Theorem 1 -->
 <section>
-  <h2>The map \(\Psi\)</h2>
+  <h2>The symmetric Mahler conjecture</h2>
   <div class="defs">
-    \[ \Psi:\mathbb{C}\setminus\mathbb{R}\to(-1,1)\times(\mathbb{R}\setminus\{0\}),\qquad
-       \Psi(\rho e^{i\theta}):=\Big(1-\frac2\pi|\theta|,\ \operatorname{sgn}(\theta)\,\rho^2\Big),\qquad \rho\gt0,\ 0\lt|\theta|\lt\pi \]
+    <p>\(K\subset\mathbb{R}^n\) convex body, \(K=-K\),</p>
+    \[ K^{\circ}:=\{\xi\in(\mathbb{R}^n)^*:\xi(x)\le1\ \ \forall x\in K\} \]
+    <div class="statement"><b>Theorem</b> (OpenAI, 2026).
+    \[ \operatorname{Vol}(K)\operatorname{Vol}(K^{\circ})\ge\frac{4^n}{n!} \]
+    Equality holds if and only if \(K\) is a linear image of a Hanner polytope.</div>
+    <p><i>Hanner polytopes</i>: the smallest class of convex bodies that contains the segments \([-a,a]\subset\mathbb{R}\), \(a\gt0\), and is closed under products and polarity.</p>
+    <p>The proof in this talk is a variant of the proofs of OpenAI.</p>
   </div>
-  <div class="frame" style="--w:600; --h:298; --s:1.6"><iframe data-src="figures/fig-cube.html" title="The map Psi"></iframe></div>
 </section>
 
-<!-- polytopes.html, Figure 2 -->
+<!-- Introduction, partial results -->
 <section>
-  <div class="corners">
-    <h2>The map \(\Phi\)</h2>
-    <div class="defs">
-      \[ \begin{array}{l}
-         K=\{x\in\mathbb{R}^d:|\langle b_j,x\rangle|\le1\ \ \forall j\le m\}\\[4pt]
-         K^{\circ}=\operatorname{conv}\{\pm b_1,\dots,\pm b_m\}\\[4pt]
-         B(x):=\big(\langle b_j,x\rangle\big)_{j=1}^m,\quad B^*(p)=\textstyle\sum_{j=1}^mp_jb_j\\[4pt]
-         B_J(x):=\big(\langle b_j,x\rangle\big)_{j\in J},\quad J\subseteq\{1,\dots,m\}\\[4pt]
-         \Phi:\Psi^{-1}\big(B(K)\times Q^{\circ}\big)\to K\times K^{\circ}\\[4pt]
-         \Phi:=(B^{-1}\times B^*)\circ\Psi \end{array} \]
+  <h2>Partial results</h2>
+  <div class="defs">
+    <ul>
+      <li>\(n=2\): Mahler; equality cases by Reisner</li>
+      <li>\(n=3\): Iriyeh and Shibata; shorter proof by Fradelizi, Hubard, Meyer, Roldán-Pensado and Zvavitch; Chen, Li, Xi and Xu</li>
+    </ul>
+    <p>In every dimension, for the following bodies and their polars:</p>
+    <ul>
+      <li>unconditional bodies: Saint-Raymond; equality cases by Meyer and Reisner</li>
+      <li>zonoids: Reisner; Gordon, Meyer and Reisner</li>
+      <li>bodies of revolution: Meyer and Reisner; bodies symmetric with respect to hyperplanes whose intersection is a point: Barthe and Fradelizi</li>
+      <li>hyperplane sections of \(\ell_p\) balls and of Hanner polytopes: Karasev</li>
+    </ul>
+    <p>Local minimizers: the cube, by Nazarov, Petrov, Ryabogin and Zvavitch; all Hanner polytopes, by Kim.</p>
+    <p>Bourgain–Milman: there is \(c\gt0\) such that \(\operatorname{Vol}(K)\operatorname{Vol}(K^{\circ})\ge c^n/n!\).</p>
+    <ul>
+      <li>Kuperberg: \(c=\pi\)</li>
+      <li>Nazarov: \(c=\pi^3/16\), by a complex-analytic proof</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Introduction, OpenAI's proofs and later work -->
+<section>
+  <h2>OpenAI’s proofs</h2>
+  <div class="defs">
+    <p>Both proofs compose the functionals that define a polytope \(K\) with a conformal map from a domain \(D\) onto the unit disc. The \(k\)-th powers of the resulting functions form a holomorphic map \(f_k\) into \(\mathbb{C}^m\), which vanishes to order \(k\) at the origin, and \(k\to\infty\).</p>
+    <ul>
+      <li>First proof: a lower bound for the volume of the image of \(f_k\) becomes, in the limit, a lower bound for the volume of a subset of \(K\times K^{\circ}\).</li>
+      <li>Second proof: the Gromov width of \(\operatorname{int}K\times\operatorname{int}K^{\circ}\) is \(4\).</li>
+    </ul>
+    <p>Later work:</p>
+    <ul>
+      <li>Kienzle: for the inequality alone, symplectic balls can be replaced by a volume bound for complex submanifolds</li>
+      <li>Kitamura, Fradelizi–Lin: the conjecture of Faifman, Vernicos and Walsh on Funk volumes</li>
+      <li>Winter: Kalai’s flag conjecture follows</li>
+    </ul>
+  </div>
+</section>
+
+<!-- The inequality, (4) -->
+<section>
+  <h2>The cube</h2>
+  <div class="defs">
+    \[ Q=[-1,1]^m,\qquad Q^{\circ}=\Big\{\xi\in(\mathbb{R}^m)^*:\sum_{j=1}^m|\xi_j|\le1\Big\} \]
+    \[ (r_1e^{i\theta_1},\dots,r_me^{i\theta_m})\mapsto\big(|\theta_1|,\dots,|\theta_m|,\ \operatorname{sgn}(\theta_1)\,r_1^2,\dots,\operatorname{sgn}(\theta_m)\,r_m^2\big),\qquad|\theta_j|\lt\pi, \]
+    <p>is a bijection, up to sets of measure zero, of the unit ball \(\mathbb{B}^m\subset\mathbb{C}^m\) onto \([0,\pi]^m\times Q^{\circ}\), and</p>
+    \[ \sum_{j=1}^md|\theta_j|\wedge d\big(\operatorname{sgn}(\theta_j)\,r_j^2\big)=2\sum_{j=1}^md\theta_j\wedge r_j\,dr_j=-2\omega \]
+    \[ \operatorname{Vol}(Q)\operatorname{Vol}(Q^{\circ})=\Big(\frac2\pi\Big)^m\cdot2^m\cdot\frac{\pi^m}{m!}=\frac{4^m}{m!} \]
+    <p>For all \(k\ge1\), the same holds with \(r_j^{2k}\) in place of \(r_j^2\) and \(\mathbb{B}^m_{2k}:=\big\{\sum_j|w_j|^{2k}\lt1\big\}\) in place of \(\mathbb{B}^m\).</p>
+  </div>
+</section>
+
+<!-- The inequality, (6) and (7) -->
+<section>
+  <h2>From the cube to polytopes</h2>
+  <div class="defs">
+    \[ K=\{x\in\mathbb{R}^n:|\alpha_j(x)|\le1\ \ \forall j\},\qquad K^{\circ}=\operatorname{conv}\{\pm\alpha_j\}_{j=1}^m \]
+    \[ Ax:=(\alpha_j(x))_{j=1}^m,\qquad A^*t=\sum_{j=1}^mt_j\alpha_j,\qquad K=A^{-1}Q,\qquad K^{\circ}=A^*Q^{\circ} \]
+    <p>If \(w=(r_je^{i\theta_j})_{j=1}^m\in\mathbb{B}^m_{2k}\) and there exists \(x\in K\) with</p>
+    \[ 1-\frac2\pi|\theta_j|=\alpha_j(x)\qquad\text{for all }1\le j\le m, \]
+    <p>then \(w\) can be mapped to \((x,A^*t)\in K\times K^{\circ}\), where \(t_j=\operatorname{sgn}(\theta_j)\,r_j^{2k}\).</p>
+    <p>Can such points form an \(n\)-dimensional complex submanifold? If \(1-\frac2\pi|\theta|=\operatorname{Re}h\) for a holomorphic function \(h\), then we can take</p>
+    \[ \big\{w\in\mathbb{B}^m_{2k}:\exists z\in\mathbb{C}^n\quad h(w)=Az\big\}. \]
+  </div>
+</section>
+
+<!-- The inequality, Lemma 2 and Figure 1 -->
+<section>
+  <h2>The function \(h\) and the domain \(D\)</h2>
+  <div class="defs">
+    \[ \operatorname{Re}h(e^{i\theta})=1-\frac2\pi|\theta|,\quad-\pi\le\theta\le\pi,\qquad\qquad h(\zeta)=\frac8{\pi^2}\sum_{j\ge0}\frac{\zeta^{2j+1}}{(2j+1)^2} \]
+    \[ D:=h(\mathbb{D})=\{z\in\mathbb{C}:|\operatorname{Re}z|\lt1,\ |\operatorname{Im}z|\lt\lambda(\operatorname{Re}z)\},\qquad g:=h^{-1}:\overline D\to\overline{\mathbb{D}} \]
+    \[ |g(t+is)|\lt|g(t+is')|\ \text{ if }|s|\lt|s'|,\qquad\quad-\frac2\pi\lt\frac{\partial}{\partial\theta}\operatorname{Re}h(re^{i\theta})\lt0\ \text{ for }0\lt\theta\lt\pi,\ \ \to-\frac2\pi\ \text{ as }r\to1 \]
+  </div>
+  <div class="frame" style="--w:690; --h:346; --s:1.3"><iframe data-src="figures/fig-g.html" title="The domain D and the map h"></iframe></div>
+</section>
+
+<!-- The inequality, (16) -->
+<section>
+  <h2>The map \(\Phi_k\)</h2>
+  <div class="defs">
+    \[ \Omega:=\{z\in\mathbb{C}^n:\alpha_j(z)\in D\ \ \forall j\},\qquad g_j:=g\circ\alpha_j,\qquad\Omega_k:=\{z\in\Omega:g(Az)\in\mathbb{B}^m_{2k}\} \]
+    <img class="diagram" src="figures/diagram-Phi-k-limit.svg" alt="Commutative diagram: Phi_k from Omega_k to K x K polar, through K x Q polar" style="width:900px">
+    \[ t(w):=\big(\operatorname{sgn}(\operatorname{Im}w_j)\,|w_j|^{2k}\big)_{j=1}^m \]
+    \[ \Phi_k:\Omega_k\to K\times K^{\circ},\qquad\Phi_k(z)=\Big(\operatorname{Re}z,\ \sum_{j=1}^m\varepsilon_j(z)\,|g_j(z)|^{2k}\,\alpha_j\Big),\qquad\varepsilon_j(z):=\operatorname{sgn}\operatorname{Im}\alpha_j(z) \]
+  </div>
+</section>
+
+<!-- The inequality, the diagram, with figures (scripts/fig-diagram.js; not in the note) -->
+<section>
+  <h2 style="position:absolute; left:0; top:-18px; z-index:1; white-space:nowrap">The map \(\Phi_k\)</h2>
+  <div class="frame" style="--w:1190; --h:712; --s:1.05"><iframe data-src="figures/fig-diagram.html" title="The commutative diagram of Phi_k"></iframe></div>
+</section>
+
+<!-- The inequality, Figure 2 -->
+<section>
+  <h2>The image of \(\Phi_k\) over a point \(x\)</h2>
+  <div class="defs">
+    \[ \{y:x+iy\in\Omega_k\}\to K^{\circ},\qquad y\mapsto\xi=\sum_{j=1}^m\varepsilon_j\,|g_j(x+iy)|^{2k}\,\alpha_j \]
+  </div>
+  <div class="frame" style="--w:612; --h:378; --s:1.62"><iframe data-src="figures/fig-fibers-k.html" title="The image of Phi_k over a point x"></iframe></div>
+</section>
+
+<!-- The inequality, Figure 3 -->
+<section>
+  <h2>The limit as \(k\to\infty\)</h2>
+  <div class="defs">
+    \[ \bigcup\ \operatorname{conv}\{0,\varepsilon_i\alpha_i,\varepsilon_j\alpha_j,\varepsilon_\ell\alpha_\ell\},\qquad n=3,\quad\text{one simplex for each vertex of }\{y:x+iy\in\overline\Omega\} \]
+  </div>
+  <div class="frame" style="--w:730; --h:414; --s:1.45"><iframe data-src="figures/fig-fibers-3d.html" title="The limit of the image of Phi_k over a point x"></iframe></div>
+</section>
+
+<!-- The inequality, Lemma 3 -->
+<section>
+  <h2>\(\Phi_k\) is injective</h2>
+  <div class="defs">
+    <p>Let \(\Phi_k(x+iy)=\Phi_k(x+iy')=(x,\xi)\). Then</p>
+    \[ \begin{aligned} 0&=\xi(y-y')-\xi(y-y')\\ &=\sum_{j=1}^m\Big(\varepsilon_j(x+iy)\,|g_j(x+iy)|^{2k}-\varepsilon_j(x+iy')\,|g_j(x+iy')|^{2k}\Big)\big(\alpha_j(y)-\alpha_j(y')\big). \end{aligned} \]
+    <p>The function</p>
+    \[ s\mapsto\operatorname{sgn}(s)\,|g(\alpha_j(x)+is)|^{2k} \]
+    <p>is strictly increasing. Hence all the summands are nonnegative, therefore they must vanish. Since \(\alpha_1,\dots,\alpha_m\) span \((\mathbb{R}^n)^*\), we get \(y=y'.\)</p>
+  </div>
+</section>
+
+<!-- The inequality, (17)-(22) -->
+<section>
+  <h2>The volume of \(\Phi_k(\Omega_k)\)</h2>
+  <div class="defs">
+    \[ g_j=r_je^{i\varphi_j},\qquad(g_j^k)^*\omega=\frac k2\,d(r_j^{2k})\wedge d\varphi_j,\qquad\rho_j:=-\frac{\partial\operatorname{Re}h}{\partial\theta}(g_j) \]
+    \[ d\operatorname{Re}\alpha_j\wedge d(r_j^{2k})=\frac2k\,\rho_j\,(g_j^k)^*\omega,\qquad\operatorname{sgn}\rho_j=\varepsilon_j,\qquad\lim_{r_j\to1}|\rho_j|=\frac2\pi \]
+    \[ \Phi_k^*\Big(\sum_{\ell=1}^ndx_\ell\wedge d\xi_\ell\Big)=\frac2k\sum_{j=1}^m|\rho_j|\,(g_j^k)^*\omega \]
+    <p>If \(r_j^k\) is fixed, then \(r_j\to1\) as \(k\to\infty\). Hence</p>
+    \[ \operatorname{Vol}\big(\Phi_k(\Omega_k)\big)=\frac1{n!}\Big(\frac4{\pi k}\Big)^n\int_{\Omega_k}(f_k^*\omega)^n+o(1),\qquad f_k:=(g_1^k,\dots,g_m^k):\Omega\to\mathbb{C}^m \]
+  </div>
+</section>
+
+<!-- The inequality, Lemma 4 and (24) -->
+<section>
+  <h2>The lower bound</h2>
+  <div class="defs">
+    <div class="statement"><b>Lemma</b> (Demailly). Let \(\Omega\subset\mathbb{C}^n\) be a bounded open set, and let \(f:\Omega\to\mathbb{C}^m\) be holomorphic, such that
+    \[ f^{-1}(0)=\{0\},\qquad|f(z)|\le C|z|^k\ \text{ near }0,\qquad\liminf_{z\to\partial\Omega}|f(z)|\ge1. \]
+    Then
+    \[ \int_{\{|f|\lt1\}}(f^*\omega)^n\ge(\pi k)^n. \]</div>
+    <p>Since \(\{|f_k|\lt1\}=\Omega_k\) and \(\Phi_k(\Omega_k)\subset K\times K^{\circ}\),</p>
+    \[ \operatorname{Vol}(K)\operatorname{Vol}(K^{\circ})\ge\operatorname{Vol}\big(\Phi_k(\Omega_k)\big)\ge\frac1{n!}\Big(\frac4{\pi k}\Big)^n(\pi k)^n+o(1)=\frac{4^n}{n!}+o(1). \]
+  </div>
+</section>
+
+<!-- The inequality, proof of Lemma 4 -->
+<section>
+  <h2>Proof of the lemma</h2>
+  <div class="defs">
+    \[ d^c:=\frac i4(\bar\partial-\partial),\qquad\omega=dd^c|w|^2,\qquad f^*\omega=dd^c|f|^2 \]
+    <p>If \(\psi=\sigma\) on \(\partial U\) and \(u=\log\psi\) near \(\partial U\), then by Stokes’ theorem</p>
+    \[ \int_U(dd^cu)^n=\int_{\partial U}d^cu\wedge(dd^cu)^{n-1}=\sigma^{-n}\int_U(dd^c\psi)^n. \]
+    <p>Let \(0\lt a,s\lt1\), \(U_s:=\{|f|\lt s\}\), and</p>
+    \[ v_\delta:=ak\log(|z|^2+\delta)-c,\qquad u:=\widetilde{\max}\big(\log|f|^2,v_\delta\big)=\begin{cases}\log|f|^2&\text{near }\partial U_s,\\ v_\delta&\text{on }\{|z|\le r\}.\end{cases} \]
+    \[ s^{-2n}\int_{U_s}(f^*\omega)^n=\int_{U_s}(dd^cu)^n\ge\int_{\{|z|\lt r\}}(dd^cv_\delta)^n=\Big(\frac{\pi akr^2}{r^2+\delta}\Big)^n\ \xrightarrow[\ \delta\to0\ ]{}\ (\pi ak)^n \]
+  </div>
+</section>
+
+<!-- The equality case, Lemma 5 -->
+<section>
+  <h2>The equality case</h2>
+  <div class="defs">
+    <div class="statement"><b>Theorem</b> (Hanner for \(n\le5\); Lima, Hansen–Lima). If any three translates of \(L\) that intersect pairwise share a common point, then \(L\) is a linear image of a Hanner polytope.</div>
+    <div class="statement"><b>Lemma.</b> Suppose that equality holds for \(K\), and let \(x\in K\) and \(\xi\in\partial K^{\circ}\). Then there exists \(y\in\mathbb{R}^n\) such that
+    \[ \eta(y)\le\lambda(\eta(x))\quad\text{for all }\eta\in K^{\circ}\qquad\text{and}\qquad\xi\in\operatorname{conv}\big\{\eta\in K^{\circ}:\eta(y)=\lambda(\eta(x))\big\}. \]</div>
+    <p>Proof: apply the above to polytopes \(K_j\to K\). The sets \(\Phi_{k_j}(\Omega_{k_j})\) fill \(K\times K^{\circ}\) up to a set of volume \(o(1)\), so there are points \(z_j=x_j+iy_j\) with \(\Phi_{k_j}(z_j)\to(x,\xi)\). Pass to a limit \(y_j\to y\).</p>
+  </div>
+</section>
+
+<!-- The equality case, Figure 4 -->
+<section>
+  <h2>Three translates</h2>
+  <div class="side">
+    <div class="defs" style="font-size:0.74em">
+      <p>\(L\), \(x_1+L\), \(x_2+L\) intersect pairwise:</p>
+      \[ x_1,x_2\in2L,\qquad\frac{x_1-x_2}2\in\partial L \]
+      \[ P:=(x_1+L)\cap(x_2+L) \]
+      <p>If \(P\cap L=\varnothing\), then by Hahn–Banach there is \(\alpha\in\operatorname{int}L^{\circ}\) such that \(\min_P\alpha\gt1\). Thus it remains to prove that</p>
+      \[ \min_P\alpha\le1\qquad\text{for all }\alpha\in\operatorname{int}L^{\circ}. \]
     </div>
-    <div class="frame" style="--w:1060; --h:672; --s:1.17"><iframe data-src="figures/fig-Phi-W.html" title="The map Phi"></iframe></div>
+    <div class="frame" style="--w:450; --h:400; --s:1.35"><iframe data-src="figures/fig-limit-translates.html" title="Three translates of L and the set P"></iframe></div>
   </div>
 </section>
 
-<!-- fibers.html, Figure 3 -->
+<!-- The equality case, (28)-(31) -->
 <section>
-  <h2>The domain \(D\)</h2>
-  <div class="defs">
-    \[ F:\mathbb{D}\to\mathbb{C}\ \text{ holomorphic},\qquad F(0)=0,\qquad \mathrm{Re}\,F(e^{i\theta})=1-\frac2\pi|\theta|,\quad -\pi\le\theta\le\pi \]
-    \[ D:=F(\mathbb{D})=\{v\in\mathbb{C}:|\mathrm{Re}\,v|\lt1,\ |\mathrm{Im}\,v|\lt\lambda(\mathrm{Re}\,v)\},\qquad \lambda''(t)=-\sec\frac{\pi t}2,\quad \lambda(\pm1)=0 \]
+  <h2>\(\min_P\alpha\le1\)</h2>
+  <div class="defs" style="font-size:0.7em">
+    <p>Equality holds for \(K:=(L\times[-1,1])^{\circ}\). Apply the lemma with \(x=(\delta\alpha,1-\delta)\) and \(\xi=\frac12(x_1-x_2,0)\): there is \(\beta\) with</p>
+    \[ \beta(\ell,s)\le\lambda\big(\delta\,\alpha(\ell)+(1-\delta)s\big)\qquad\text{for all }(\ell,s)\in L\times[-1,1], \]
+    \[ \tfrac12(x_1-x_2,0)=\sum_ja_j(\ell_j,s_j),\qquad\sum_ja_j=1,\quad s_j=\pm1,\quad\text{with equality at }(\ell_j,s_j). \]
+    <p>Since \(\sum_{s_j=1}a_j=\sum_{s_j=-1}a_j=\frac12\),</p>
+    \[ w:=x_1-2\sum_{s_j=1}a_j\ell_j=x_2+2\sum_{s_j=-1}a_j\ell_j\in P. \]
+    <p>Since \(\lambda(1-\delta c)=\lambda(1-\delta)(c+o(1))\) as \(\delta\searrow0\),</p>
+    \[ \beta(w,1)\le\lambda(1-\delta)\big(1-\alpha(w)+o(1)\big),\qquad\beta(-w,-1)\le\lambda(1-\delta)\big(1-\alpha(w)+o(1)\big). \]
+    <p>Adding these inequalities, we get \(\alpha(w)\le1+o(1)\).</p>
   </div>
-  <div class="frame" style="--w:680; --h:362; --s:1.38"><iframe data-src="figures/fig-domain.html" title="The domain D"></iframe></div>
-</section>
-
-<!-- fibers.html, Figure 4 -->
-<section>
-  <div class="top">
-    <h2>The choice of preimage</h2>
-  </div>
-  <div class="top wide">
-    <div class="defs" style="font-size:0.76em">
-      \[ \begin{gathered}
-         P_x:=\big\{y\in\mathbb{R}^d:|\langle b_j,y\rangle|\le\lambda(\langle b_j,x\rangle)\ \ \forall j\big\},\qquad
-         \min_{B^*(p)=\xi}\ \textstyle\sum_{j=1}^m\displaystyle\lambda(\langle b_j,x\rangle)\,|p_j|=\max_{y\in P_x}\langle\xi,y\rangle \end{gathered} \]
-    </div>
-  </div>
-  <div class="frame" style="--w:1060; --h:566; --s:1.17"><iframe data-src="figures/fig-Phi.html" title="The choice of preimage"></iframe></div>
-</section>
-
-<!-- fibers.html, Figure 5 -->
-<section>
-  <div class="top">
-    <h2>The choice of preimage</h2>
-    <div class="defs" style="font-size:0.76em">
-      \[ K_{J,\varepsilon}:=\big\{x\in\operatorname{int}K:\ \exists\,y\in P_x\ \ \forall j\in J\ \ \langle b_j,y\rangle=\varepsilon_j\lambda(\langle b_j,x\rangle)\big\} \]
-    </div>
-  </div>
-  <div class="frame" style="--w:1080; --h:774; --s:0.94"><iframe data-src="figures/fig-simplices-3d.html" title="The choice of preimage"></iframe></div>
-</section>
-
-<!-- the-limit.html, Figure 8 -->
-<section>
-  <h2>The sets \(S_J\)</h2>
-  <div class="defs left">
-    \[ \textstyle S_J:=\big\{w\in\mathbb{C}^J:\ |w|\le1,\ \ p\text{ minimizes }\sum_j\lambda(\langle b_j,x\rangle)\,|p_j|\text{ subject to }B^*(p)=\xi\big\} \]
-  </div>
-  <div class="frame" style="--w:1060; --h:514; --s:1.17"><iframe data-src="figures/fig-S.html" title="The sets S_J"></iframe></div>
-</section>
-
-<!-- equality-case.html, Figure 9 and Theorem 12 -->
-<section>
-  <h2>Hanner polytopes (Lima, Hansen–Lima)</h2>
-  <div class="defs">
-    \[ A\oplus_\infty A':=A\times A',\qquad A\oplus_1A':=\operatorname{conv}\big((A\times\{0\})\cup(\{0\}\times A')\big) \]
-    <p><i>Hanner polytopes</i>: the smallest class that contains the segments \([-a,a]\), \(a\gt0\), and is closed under \(\oplus_1\) and \(\oplus_\infty\).</p>
-    <p>If a symmetric convex body \(K\subset\mathbb{R}^d\) satisfies
-    \[ (x_i+r_iK)\cap(x_j+r_jK)\ne\emptyset\ \ \forall i,j\in\{1,2,3\}\quad\Longrightarrow\quad\bigcap_{i=1}^3(x_i+r_iK)\ne\emptyset\qquad\text{for all }x_i\in\mathbb{R}^d,\ r_i\ge0, \]
-    then \(K\) is a linear image of a Hanner polytope.</p>
-  </div>
-  <div class="frame" style="--w:680; --h:306; --s:1.22"><iframe data-src="figures/fig-balls.html" title="Three squares and three hexagons that intersect pairwise"></iframe></div>
-</section>
-
-<!-- equality-case.html, Figure 10 -->
-<section>
-  <h2>The body \(\widehat K^{\circ}\)</h2>
-  <div class="defs">
-    \[ \widehat K:=K\times[-1,1],\qquad \widehat K^{\circ}=K^{\circ}\oplus_1[-1,1],\qquad \hat\xi:=(\delta\xi,1-\delta),\quad \xi\in\operatorname{int}K^{\circ},\ \delta\in(0,1) \]
-    \[ \big\{\hat\eta=(\eta,\tau):\lambda(1-\delta)\,\langle\hat\eta,\hat z\rangle\le\lambda\big(\langle\hat\xi,\hat z\rangle\big)\ \ \forall\hat z\in\widehat K\big\}\ \xrightarrow[\ \delta\searrow0\ ]{}\ \big\{(\eta,\tau):\|\xi+\eta\|_{K^{\circ}}\le1-\tau,\ \|\xi-\eta\|_{K^{\circ}}\le1+\tau\big\} \]
-  </div>
-  <div class="frame" style="--w:800; --h:440; --s:1.14"><iframe data-src="figures/fig-khat.html" title="The body K-hat polar and the points eta-hat"></iframe></div>
-</section>
-
-<!-- equality-case.html, Figure 11 -->
-<section>
-  <h2>The equality case: \(\displaystyle\min_P\,\langle\xi,\cdot\rangle\le r\) for every \(\xi\in\partial K^{\circ}\)</h2>
-  <div class="defs">
-    \[ P:=(x_1+r_1K)\cap(x_2+r_2K),\qquad \|x_1\|\le r+r_1,\quad \|x_2\|\le r+r_2,\quad \|x_1-x_2\|=r_1+r_2 \]
-    \[ w\in P,\quad \langle\xi,w\rangle\le r,\qquad\quad \hat x_i:=(x_i,r+r_i),\qquad \hat w:=(w,r),\qquad \text{cone: }\{(z,t):\|z\|\le t\} \]
-  </div>
-  <div class="frame" style="--w:780; --h:450; --s:1.14"><iframe data-src="figures/fig-past.html" title="The cone of the norm, the points x_1-hat, x_2-hat and w-hat"></iframe></div>
 </section>
 
 </div>

@@ -1,4 +1,4 @@
-// The maps (Re F, tau_k) of smooth-approximation.html in #fig-Psi-k, and Phi_k of the-inequality.html for d = 2 in #fig-Phi-k.
+// The maps (Re F, tau_k) of the-inequality.html in #fig-Psi-k, and Phi_k of the-inequality.html for d = 2 in #fig-Phi-k.
 // Both use that u(h) = F^{-1}(t+ih) solves u' = i/F'(u), where F'(u) = (8/pi^2) artanh(u)/u, and that
 // I_k(t+ih) is the integral over [0,h] of (4k/pi) |u|^(2k-2) / |F'(u)|^2.
 function smoothMaps(){

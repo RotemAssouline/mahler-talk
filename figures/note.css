@@ -14,7 +14,8 @@ p { margin: .8rem 0; }
 .callout-theorem { --callout: #eb6834; }
 .figure { margin: 1.2rem 0; font-family: system-ui, sans-serif; }
 .figure button, .figure input, .figure select { font: inherit; color: inherit; }
-.footnotes { font-size: .9rem; color: var(--text-muted); }
+.footnotes { font-size: .9rem; color: var(--text-muted); border-top: 1px solid var(--background-modifier-border); margin-top: 3rem; }
+hr:has(+ .footnotes) { display: none; } /* pages not yet saved by the editor have their own line */
 .footnotes li { margin: .4rem 0; }
 /* figure captions: the title and the paragraphs of the figure block */
 details.fig > summary, details.fig > p { font-size: .85em; line-height: 1.45; color: color-mix(in srgb, var(--text-normal) 50%, var(--text-muted)); }
@@ -69,6 +70,14 @@ code { font-size: .9em; }
 #fig-balls .common { fill: var(--text-normal); fill-opacity: .75; }
 #fig-balls .ctr { fill: var(--text-normal); }
 #fig-balls text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--text-normal); }
+#fig-limit-translates svg { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
+#fig-limit-translates rect { fill-opacity: .14; stroke-width: 1.2; }
+#fig-limit-translates .b1 { fill: #2a78d6; stroke: #2a78d6; }
+#fig-limit-translates .b2, #fig-limit-translates .b3 { fill: #1baf7a; stroke: #1baf7a; }
+#fig-limit-translates .touch { stroke: #eb6834; stroke-width: 3.5; stroke-linecap: round; }
+#fig-limit-translates .ctr { fill: var(--text-normal); }
+#fig-limit-translates text { font: italic 13px Georgia, "Times New Roman", serif; fill: var(--text-normal); }
+#fig-limit-translates .up { font-style: normal; }
 .legend-wrap { overflow-x: auto; margin: 1rem 0 1.6rem; }
 table.legend { border-collapse: collapse; width: 100%; font-size: .92rem; }
 table.legend th, table.legend td { border-bottom: 1px solid var(--background-modifier-border); padding: .35rem .6rem; text-align: left; vertical-align: top; }

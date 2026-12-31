@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fig-limit-translates</title>
+<!-- made by scripts/figures.py from the-limit.html of the note -->
+<link rel="stylesheet" href="note.css">
+<style>
+html { overflow: hidden; }
+body { max-width: none; margin: 0; padding: 0; }
+.figure { margin: 0 auto; }
+#fig-limit-translates svg { width: 440px; }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none', processEscapes: true,
+         packages: {'[+]': ['ams', 'boldsymbol']} },
+  options: { ignoreHtmlClass: 'figure', processHtmlClass: 'mathjax_process' }
+};
+// the frame is enlarged on the slide: draw the canvases at twice the resolution
+Object.defineProperty(window, 'devicePixelRatio', { get: () => 2 });
+// the keys go to the slides, also after a click in the figure
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); parent.postMessage({ slideKey: e.keyCode }, '*'); });
+for (const n of ['click', 'change']) addEventListener(n, () => { if (document.activeElement) document.activeElement.blur(); });
+</script>
+<script src="note.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="figure" id="fig-limit-translates">
+<svg viewBox="5 15 220 195" role="img" aria-label="Three translates of a square L that intersect pairwise: L, x_1+L and x_2+L. The last two touch along a vertical segment P, whose lower part lies in L.">
+<rect x="45" y="100" width="100" height="100" class="b1"></rect>
+<rect x="115" y="55" width="100" height="100" class="b2"></rect>
+<rect x="15" y="25" width="100" height="100" class="b3"></rect>
+<line x1="115" y1="55" x2="115" y2="125" class="touch"></line>
+<circle cx="95" cy="150" r="2.5" class="ctr"></circle><text x="100" y="155" class="up">0</text>
+<circle cx="165" cy="105" r="2.5" class="ctr"></circle><text x="170" y="110">x<tspan dy="3" font-size="9">1</tspan></text>
+<circle cx="65" cy="75" r="2.5" class="ctr"></circle><text x="70" y="80">x<tspan dy="3" font-size="9">2</tspan></text>
+<text x="51" y="194">L</text>
+<text x="176" y="69">x<tspan dy="3" font-size="9">1</tspan><tspan dy="-3" class="up">+</tspan>L</text>
+<text x="20" y="39">x<tspan dy="3" font-size="9">2</tspan><tspan dy="-3" class="up">+</tspan>L</text>
+<text x="121" y="82">P</text>
+</svg>
+</div>
+<script>
+
+</script>
+</body>
+</html>
