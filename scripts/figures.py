@@ -24,7 +24,6 @@ FIGURES = {
     'fig-limit-translates': ('the-limit', [], '', '#fig-limit-translates svg { width: 440px; }'),
 }
 IMAGES = ['fibers-par.png', 'fibers-hex.png', 'fibers-hex-limit.png']
-DIAGRAMS = {'diagram-Phi-k-limit': 'the-limit'}  # tikz-cd diagrams, saved as SVG
 
 # changes to the scripts of the note for the slides: (script, text in the note, text on the slides)
 EDITS = [
@@ -107,8 +106,4 @@ for id, (page, scripts, code, style) in FIGURES.items():
     with open(os.path.join(OUT, id + '.html'), 'w', encoding='utf-8', newline='\n') as h:
         h.write(PAGE % {'id': id, 'page': page, 'body': body, 'code': code, 'style': style,
                         'script': ''.join(f'<script src="{f}"></script>\n' for f in scripts)})
-for id, page in DIAGRAMS.items():
-    svg = re.search(r'data-src="diagrams/%s\.tex"[^>]*>(<svg.*?</svg>)' % id, read(page + '.html'), re.S)[1]
-    with open(os.path.join(OUT, id + '.svg'), 'w', encoding='utf-8', newline='\n') as h:
-        h.write(svg)
-print(len(FIGURES), 'figures,', len(DIAGRAMS), 'diagram')
+print(len(FIGURES), 'figures')

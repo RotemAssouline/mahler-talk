@@ -1,6 +1,6 @@
 # Slides on the symmetric Mahler conjecture
 
-Reveal.js deck (`index.html`): https://rotemassouline.github.io/mahler-talk/
+Reveal.js deck (`index.html`), one figure per slide with the definitions it needs: https://rotemassouline.github.io/mahler-talk/
 
 - The slides follow the page *A complex-analytic proof of the symmetric Mahler conjecture* (`the-limit.html`) of the notes, with its figures.
 - `figures/` is made by `py scripts/figures.py` from the folder `Mahler OAI` next to this one. Run it again after a figure has changed in the note. The figure of the commutative diagram is not in the note; its source is `scripts/fig-diagram.js`.
